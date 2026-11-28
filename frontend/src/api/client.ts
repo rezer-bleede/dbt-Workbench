@@ -1,12 +1,17 @@
 import axios from 'axios'
 import { loadWorkspaceId } from '../storage/workspaceStorage'
+import { demoAdapter } from '../demo/adapter'
+import { demoMode } from '../demo/mode'
 
-const apiBase =
-  (import.meta.env?.VITE_API_BASE_URL) || (import.meta.env as any)?.VITE_API_BASE_URL || 'http://localhost:8080'
+const apiBase = demoMode
+  ? ''
+  : (import.meta.env?.VITE_API_BASE_URL) || 'http://localhost:8080'
 
 export const api = axios.create({
   baseURL: apiBase,
 })
+
+if (demoMode) api.defaults.adapter = demoAdapter as any
 
 api.interceptors.response.use(
   (response) => response,

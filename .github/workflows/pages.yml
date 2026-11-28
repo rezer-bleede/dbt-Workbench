@@ -51,6 +51,13 @@ jobs:
         working-directory: website
         run: npm run build
 
+      - name: Build static demo app
+        working-directory: frontend
+        run: npm ci && npm run build:demo
+
+      - name: Add demo app to site
+        run: mkdir -p website/build/app && cp -R frontend/dist-demo/. website/build/app/
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

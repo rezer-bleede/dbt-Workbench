@@ -6,41 +6,20 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import {FaqJsonLd, HomeJsonLd} from '@site/src/components/seo/JsonLd';
 import GitHubCta from '@site/src/components/seo/GitHubCta';
 import styles from './index.module.css';
+import {sampleProject} from '@site/src/data/sampleProject';
+
+const artifactLabels = [
+  {label: 'Manifest', present: sampleProject.artifacts.manifest},
+  {label: 'Catalog', present: sampleProject.artifacts.catalog},
+  {label: 'Run Results', present: sampleProject.artifacts.run_results},
+  {label: 'Docs', present: sampleProject.artifacts.docs},
+];
 
 const kpis = [
-  { title: 'Total Models', value: 128, subtitle: '96 models · 18 seeds · 14 snapshots', tag: 'Healthy', color: 'success' as const, footer: 'Manifest' },
-  { title: 'Lineage Links', value: '1.4k', subtitle: 'Model + column-level edges', tag: 'Indexed', color: 'neutral' as const, footer: 'Lineage' },
-  { title: 'Runs (30d)', value: 42, subtitle: '95% success rate', tag: 'Watch', color: 'warning' as const, footer: 'Run history' },
-  { title: 'Latest Run', value: 'Passed', subtitle: 'dbt build · 04/12 14:22', tag: 'dbt build', color: 'success' as const, footer: 'Run history' },
-];
-
-const runBars = [
-  { day: '4/8', s: 4, f: 1, o: 0 },
-  { day: '4/9', s: 6, f: 0, o: 1 },
-  { day: '4/10', s: 3, f: 2, o: 0 },
-  { day: '4/11', s: 7, f: 1, o: 1 },
-  { day: '4/12', s: 5, f: 0, o: 0 },
-];
-
-const recentRuns = [
-  { id: 'a1b2c3d4', cmd: 'dbt build', status: 'succeeded', time: '14:22:03' },
-  { id: 'e5f6g7h8', cmd: 'dbt test', status: 'succeeded', time: '13:10:12' },
-  { id: 'i9j0k1l2', cmd: 'dbt run', status: 'failed', time: '11:48:55' },
-  { id: 'm3n4o5p6', cmd: 'dbt docs generate', status: 'succeeded', time: '09:32:18' },
-];
-
-const resourceMix = [
-  { label: 'Model', value: 96, color: 'var(--chart-1)' },
-  { label: 'Seed', value: 18, color: 'var(--chart-2)' },
-  { label: 'Snapshot', value: 14, color: 'var(--chart-3)' },
-  { label: 'Source', value: 32, color: 'var(--chart-4)' },
-];
-
-const artifacts = [
-  { label: 'Manifest', present: true },
-  { label: 'Catalog', present: true },
-  { label: 'Run Results', present: true },
-  { label: 'Docs', present: false },
+  { title: 'Sample models', value: sampleProject.models, subtitle: `${sampleProject.project} · bundled sample project`, tag: 'Sample', color: 'success' as const, footer: 'manifest.json' },
+  { title: 'Lineage links', value: sampleProject.modelEdges, subtitle: 'model-level dependencies', tag: 'Indexed', color: 'neutral' as const, footer: 'manifest.json' },
+  { title: 'Artifacts', value: `${artifactLabels.filter((a) => a.present).length}/4`, subtitle: 'manifest · catalog · run results · docs', tag: sampleProject.artifacts.docs ? 'Complete' : 'Partial', color: 'warning' as const, footer: 'sample_artifacts' },
+  { title: 'Run results', value: `${sampleProject.runs.succeeded}/${sampleProject.runs.total}`, subtitle: 'successful results in the sample', tag: sampleProject.runs.failed ? 'Watch' : 'Passed', color: 'success' as const, footer: 'run_results.json' },
 ];
 
 const features = [
@@ -74,9 +53,6 @@ const homeFaqItems = [
 const pillColor = (c: string) =>
   c === 'success' ? 'pi-pill-success' : c === 'danger' ? 'pi-pill-danger' : c === 'warning' ? 'pi-pill-warning' : 'pi-pill-neutral';
 
-const tone = (s: string) =>
-  s === 'succeeded' ? 'var(--color-brand-success)' : s === 'failed' ? 'var(--color-brand-danger)' : 'var(--color-text-tertiary)';
-
 export default function Home(): JSX.Element {
   const lineageScreenshotUrl = useBaseUrl('/img/screenshots/lineage-ui.png');
   const demoGifUrl = useBaseUrl('/img/demo.gif');
@@ -84,14 +60,6 @@ export default function Home(): JSX.Element {
   const runGifUrl = useBaseUrl('/img/run-usecase.gif');
   const catalogGifUrl = useBaseUrl('/img/catalog-usecase.gif');
   const sqlGifUrl = useBaseUrl('/img/sql-usecase.gif');
-  const mixTotal = resourceMix.reduce((a, b) => a + b.value, 0);
-  let acc = 0;
-  const stops = resourceMix.map((r) => {
-    const from = acc;
-    acc += r.value;
-    return `${r.color} ${((from / mixTotal) * 100).toFixed(1)}% ${((acc / mixTotal) * 100).toFixed(1)}%`;
-  });
-
   return (
     <Layout title="dbt-Workbench: Open Source dbt UI for Lineage, Runs, and Docs" description="Open source dbt-Workbench is a dbt UI for local, on-prem, and air-gapped deployments with no vendor lock-in.">
       <HomeJsonLd />
@@ -105,13 +73,13 @@ export default function Home(): JSX.Element {
               Project Pulse
             </h1>
             <p style={{ fontSize: 12, color: 'var(--color-text-tertiary)', marginTop: 4 }}>
-              5 workspaces · dbt command center
+              bundled sample project · dbt command center
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span className="pi-pill pi-pill-success">System: ok</span>
-            <Link className="button button--primary" to="/demo/" style={{ borderRadius: 10, padding: '8px 14px', fontWeight: 600, fontSize: 13 }}>
-              Try the live demo
+            <span className="pi-pill pi-pill-success">Sample data</span>
+            <Link className="button button--primary" to={useBaseUrl('/app/')} style={{ borderRadius: 10, padding: '8px 14px', fontWeight: 600, fontSize: 13 }}>
+              Open the live demo
             </Link>
             <Link to="/docs/quickstart-docker/" style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-brand-primary)' }}>
               Install with Docker
@@ -139,96 +107,32 @@ export default function Home(): JSX.Element {
         {/* Main grid */}
         <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 24, marginBottom: 24 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            {/* Run outcomes chart */}
+            {/* Sample run results */}
             <div className="pi-card" style={{ padding: '1.25rem 1.5rem' }}>
-              <div style={{ marginBottom: 12 }}>
-                <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-text-primary)', margin: 0 }}>Run Outcomes</p>
-                <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '2px 0 0' }}>dbt invocations grouped by day (last 20 runs)</p>
+              <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-text-primary)', margin: 0 }}>Sample run results</p>
+              <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '2px 0 14px' }}>Read from sample_artifacts/run_results.json, not live telemetry</p>
+              <div style={{ height: 12, borderRadius: 6, overflow: 'hidden', background: 'var(--color-bg-tertiary)' }}>
+                <div style={{ width: `${sampleProject.runs.total ? (sampleProject.runs.succeeded / sampleProject.runs.total) * 100 : 0}%`, height: '100%', background: 'var(--chart-3)' }} />
               </div>
-              <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16, height: 180, padding: '8px 0' }}>
-                {runBars.map((b) => {
-                  const total = b.s + b.f + b.o;
-                  const h = Math.max(20, total * 18);
-                  return (
-                    <div key={b.day} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                      <div style={{ width: '100%', height: h, display: 'flex', flexDirection: 'column-reverse', borderRadius: 6, overflow: 'hidden', background: 'var(--color-bg-tertiary)' }}>
-                        <div style={{ height: `${(b.s / total) * 100}%`, background: 'var(--chart-3)' }} />
-                        <div style={{ height: `${(b.f / total) * 100}%`, background: 'var(--chart-5)' }} />
-                        <div style={{ height: `${(b.o / total) * 100}%`, background: 'var(--chart-4)' }} />
-                      </div>
-                      <span style={{ fontSize: 10, color: 'var(--color-text-tertiary)', fontWeight: 600 }}>{b.day}</span>
-                    </div>
-                  );
-                })}
-              </div>
-              <div style={{ display: 'flex', gap: 12, marginTop: 8, fontSize: 11, color: 'var(--color-text-tertiary)', fontWeight: 600 }}>
-                <span><i style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: 'var(--chart-3)', marginRight: 4 }} />Succeeded</span>
-                <span><i style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: 'var(--chart-5)', marginRight: 4 }} />Failed</span>
-                <span><i style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: 'var(--chart-4)', marginRight: 4 }} />Other</span>
-              </div>
-            </div>
-
-            {/* Recent activity */}
-            <div className="pi-card" style={{ padding: '1.25rem 1.5rem' }}>
-              <h3 style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-text-primary)', margin: '0 0 12px' }}>Recent Activity</h3>
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                {recentRuns.map((r, idx) => (
-                  <li key={r.id} style={{ position: 'relative', paddingBottom: 16, paddingLeft: 0 }}>
-                    <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                      <span style={{ width: 28, height: 28, borderRadius: '50%', background: tone(r.status) === 'var(--color-brand-success)' ? 'var(--color-brand-success)' : tone(r.status) === 'var(--color-brand-danger)' ? 'var(--color-brand-danger)' : 'var(--color-bg-tertiary)', color: 'var(--color-text-inverse)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, flex: '0 0 28px' }}>
-                        {r.status[0].toUpperCase()}
-                      </span>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <p style={{ margin: 0, fontSize: 13, color: 'var(--color-text-secondary)' }}>
-                          Run <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>#{r.id}</span>{' '}
-                          <span style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>({r.cmd})</span>
-                        </p>
-                        <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--color-text-tertiary)' }}>{r.time}</p>
-                      </div>
-                      <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: tone(r.status) }}>{r.status}</span>
-                    </div>
-                    {idx < recentRuns.length - 1 && (
-                      <span style={{ position: 'absolute', left: 13, top: 30, width: 2, height: 'calc(100% - 18px)', background: 'var(--color-border-primary)' }} />
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <p style={{ fontSize: 11, color: 'var(--color-text-secondary)', margin: '10px 0 0' }}>
+                {sampleProject.runs.succeeded} succeeded · {sampleProject.runs.failed} failed · {sampleProject.runs.total} results
+              </p>
             </div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            {/* Resource mix donut */}
-            <div className="pi-card" style={{ padding: '1.25rem 1.5rem' }}>
-              <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-text-primary)', margin: 0 }}>Resource Mix</p>
-              <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '2px 0 12px' }}>Manifest resources by type</p>
-              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
-                <div style={{ width: 160, height: 160, borderRadius: '50%', background: `conic-gradient(${stops.join(', ')})`, position: 'relative', boxShadow: 'var(--shadow-sm)' }}>
-                  <div style={{ position: 'absolute', inset: 28, borderRadius: '50%', background: 'var(--color-widget-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: 'var(--color-text-primary)', fontSize: 13 }}>
-                    {mixTotal}
-                  </div>
-                </div>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, fontSize: 11 }}>
-                {resourceMix.map((r) => (
-                  <div key={r.label} style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-text-secondary)', fontWeight: 500 }}>
-                    <i style={{ width: 8, height: 8, borderRadius: 2, background: r.color }} />
-                    {r.label} <span style={{ color: 'var(--color-text-tertiary)' }}>({r.value})</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
             {/* Project overview */}
             <div className="pi-card" style={{ padding: '1.25rem 1.5rem' }}>
               <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-text-primary)', margin: '0 0 12px' }}>Project Overview</p>
               <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}><dt style={{ color: 'var(--color-text-tertiary)', fontSize: 12 }}>Models</dt><dd style={{ margin: 0, fontWeight: 700, color: 'var(--color-text-primary)' }}>96</dd></div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}><dt style={{ color: 'var(--color-text-tertiary)', fontSize: 12 }}>Seeds</dt><dd style={{ margin: 0, fontWeight: 700, color: 'var(--color-text-primary)' }}>18</dd></div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}><dt style={{ color: 'var(--color-text-tertiary)', fontSize: 12 }}>Snapshots</dt><dd style={{ margin: 0, fontWeight: 700, color: 'var(--color-text-primary)' }}>14</dd></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}><dt style={{ color: 'var(--color-text-tertiary)', fontSize: 12 }}>Project</dt><dd style={{ margin: 0, fontWeight: 700, color: 'var(--color-text-primary)' }}>{sampleProject.project}</dd></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}><dt style={{ color: 'var(--color-text-tertiary)', fontSize: 12 }}>Models</dt><dd style={{ margin: 0, fontWeight: 700, color: 'var(--color-text-primary)' }}>{sampleProject.models}</dd></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}><dt style={{ color: 'var(--color-text-tertiary)', fontSize: 12 }}>Lineage links</dt><dd style={{ margin: 0, fontWeight: 700, color: 'var(--color-text-primary)' }}>{sampleProject.modelEdges}</dd></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}><dt style={{ color: 'var(--color-text-tertiary)', fontSize: 12 }}>Columns</dt><dd style={{ margin: 0, fontWeight: 700, color: 'var(--color-text-primary)' }}>{sampleProject.columns}</dd></div>
               </dl>
               <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--color-border-primary)' }}>
                 <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-tertiary)', margin: '0 0 8px' }}>Artifacts Status</p>
-                {artifacts.map((a) => (
+                {artifactLabels.map((a) => (
                   <div key={a.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
                     <span style={{ color: 'var(--color-text-secondary)', fontSize: 12 }}>{a.label}</span>
                     <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: a.present ? 'var(--color-brand-success)' : 'var(--color-brand-danger)' }}>
@@ -315,9 +219,9 @@ export default function Home(): JSX.Element {
 
         {/* Interactive demo CTA */}
         <section className="pi-card" style={{ padding: '1.25rem 1.5rem', marginBottom: 32 }}>
-          <h2 style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-text-primary)', margin: '0 0 8px' }}>Try the interactive lineage demo</h2>
-          <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '0 0 12px' }}>Click a model in a real sample project to see downstream impact. No install or sign-up.</p>
-          <Link to="/demo/" className="button button--primary">Try the live demo →</Link>
+          <h2 style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-text-primary)', margin: '0 0 8px' }}>Try the live demo</h2>
+          <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '0 0 12px' }}>The real Workbench UI, read-only, backed by the bundled sample dbt project. No install or sign-up.</p>
+          <Link to={useBaseUrl('/app/')} className="button button--primary">Open the live demo →</Link>
         </section>
 
         <style>{`

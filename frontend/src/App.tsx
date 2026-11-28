@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import { cn } from './utils/cn'
 import { Sidebar } from './components/layout/Sidebar'
@@ -28,10 +28,20 @@ import { AiAssistantPanel } from './components/ai/AiAssistantPanel'
 import { useTabStore } from './stores/tabStore'
 import { useSidebarStore } from './stores/sidebarStore'
 import { sectionForPath } from './config/navigation'
+import { demoMode } from './demo/mode'
+
+const demoPaths = ['/', '/models', '/lineage']
 
 function App() {
   const { isLoading, isAuthEnabled, user, activeWorkspace } = useAuth()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!demoMode) return
+    const allowed = demoPaths.includes(pathname) || pathname.startsWith('/models/')
+    if (!allowed) navigate('/', { replace: true })
+  }, [navigate, pathname])
   const sidebarCollapsed = useSidebarStore((s) => s.collapsed)
   const addTab = useTabStore((s) => s.addTab)
   const setActiveTab = useTabStore((s) => s.setActiveTab)
@@ -99,7 +109,13 @@ function App() {
 
   return (
     <AiProvider>
-      <div className="h-screen overflow-hidden bg-bg-primary flex">
+      <div className="h-screen flex flex-col">
+      {demoMode && (
+        <div className="text-center text-xs py-1 px-3 bg-brand-primary/10 text-brand-primary border-b border-border">
+          Live demo · read-only · data from the bundled sample dbt project
+        </div>
+      )}
+      <div className="flex-1 min-h-0 overflow-hidden bg-bg-primary flex">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-brand-primary focus:text-white focus:font-bold focus:rounded-br-xl"
@@ -148,6 +164,7 @@ function App() {
         </div>
         <RefreshIndicator onRefreshNeeded={handleRefreshNeeded} />
         <AiAssistantPanel />
+      </div>
       </div>
     </AiProvider>
   )

@@ -1,3 +1,5 @@
+import { demoMode } from '../demo/mode'
+
 export type Role = 'viewer' | 'developer' | 'admin'
 
 export interface NavItem {
@@ -58,6 +60,14 @@ export function getAllNavItems(): NavItem[] {
 }
 
 export function filterNavByRole(role: Role | null, authEnabled: boolean): NavGroup[] {
+  if (demoMode) {
+    return navigationGroups
+      .filter((group) => group.id === 'overview')
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => item.id !== 'docs'),
+      }))
+  }
   if (!authEnabled || !role) return navigationGroups
   const order: Record<Role, number> = { viewer: 0, developer: 1, admin: 2 }
   return navigationGroups

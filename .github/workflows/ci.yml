@@ -78,6 +78,9 @@ jobs:
             echo "No build script defined, skipping build."
           fi
 
+      - name: Build demo frontend
+        run: npm run build:demo
+
   docs:
     name: Docs CI (Docusaurus + SEO)
     runs-on: ubuntu-latest

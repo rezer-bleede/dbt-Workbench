@@ -16,6 +16,7 @@ dbt.log
 *.msgpack
 !website/package-lock.json
 !website/package.json
+!frontend/src/demo/fixtures.json
 data/repos/default/
 dbt_project/logs/dbt.log
 dbt_project/target/graph.gpickle

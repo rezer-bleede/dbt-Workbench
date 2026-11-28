@@ -1,0 +1,1120 @@
+{
+  "GET /ai/conversations": [],
+  "GET /ai/mcp/servers": [],
+  "GET /ai/settings": {
+    "ai_system_enabled": false,
+    "allow_data_context_results": false,
+    "allow_data_context_run_logs": false,
+    "allow_session_provider_override": false,
+    "available_direct_providers": [],
+    "default_direct_provider": "openai",
+    "default_mode": "direct",
+    "enabled": false,
+    "has_direct_credentials": {}
+  },
+  "GET /artifacts": {
+    "catalog": true,
+    "docs": false,
+    "manifest": true,
+    "run_results": true
+  },
+  "GET /artifacts/seed-status": {
+    "seed_dependency_detected": false,
+    "seed_present": false,
+    "seed_run_executed": false,
+    "warning": false
+  },
+  "GET /artifacts/versions": {
+    "catalog.json": {
+      "current_version": 1
+    },
+    "manifest.json": {
+      "current_version": 1
+    },
+    "run_results.json": {
+      "current_version": 1
+    }
+  },
+  "GET /artifacts/versions/check": {
+    "any_updates": false,
+    "current_versions": {
+      "catalog.json": 1,
+      "manifest.json": 1,
+      "run_results.json": 1
+    },
+    "updates_available": {
+      "catalog.json": false,
+      "manifest.json": false,
+      "run_results.json": false
+    }
+  },
+  "GET /config": {
+    "artifacts_path": "/Users/remisharoon/lab/prop-intel-data/dbt-Workbench/sample_artifacts",
+    "auth": {
+      "enabled": false,
+      "single_project_mode": true
+    },
+    "lineage": {
+      "default_grouping_mode": "none",
+      "load_column_lineage_by_default": false,
+      "max_initial_depth": 4,
+      "performance_mode": "balanced"
+    },
+    "row_lineage": {
+      "enabled": false,
+      "mapping_relative_path": "lineage/lineage.jsonl",
+      "max_hops": 6,
+      "scan_max_rows": 50000
+    }
+  },
+  "GET /execution/runs": {
+    "page": 1,
+    "page_size": 20,
+    "runs": [],
+    "total_count": 0
+  },
+  "GET /git/repository": null,
+  "GET /health": {
+    "backend": "dbt-workbench",
+    "status": "ok",
+    "version": "demo"
+  },
+  "GET /lineage/columns": {
+    "edges": [
+      {
+        "source": "model.test_project.customers.customer_id",
+        "source_column": "customer_id",
+        "target": "model.test_project.customers.customer_id",
+        "target_column": "customer_id"
+      },
+      {
+        "source": "model.test_project.orders.order_id",
+        "source_column": "order_id",
+        "target": "model.test_project.orders.order_id",
+        "target_column": "order_id"
+      },
+      {
+        "source": "model.test_project.raw_customers.customer_id",
+        "source_column": "customer_id",
+        "target": "model.test_project.stg_customers.customer_id",
+        "target_column": "customer_id"
+      },
+      {
+        "source": "model.test_project.raw_orders.order_id",
+        "source_column": "order_id",
+        "target": "model.test_project.stg_orders.order_id",
+        "target_column": "order_id"
+      },
+      {
+        "source": "model.test_project.raw_payments.payment_id",
+        "source_column": "payment_id",
+        "target": "model.test_project.stg_payments.payment_id",
+        "target_column": "payment_id"
+      }
+    ],
+    "nodes": [
+      {
+        "column": "customer_id",
+        "data_type": null,
+        "database": "test_project",
+        "description": null,
+        "id": "model.test_project.customers.customer_id",
+        "label": "customers:customer_id",
+        "model_id": "model.test_project.customers",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "column": "order_id",
+        "data_type": null,
+        "database": "test_project",
+        "description": null,
+        "id": "model.test_project.orders.order_id",
+        "label": "orders:order_id",
+        "model_id": "model.test_project.orders",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "column": "customer_id",
+        "data_type": null,
+        "database": "test_project",
+        "description": null,
+        "id": "model.test_project.raw_customers.customer_id",
+        "label": "raw_customers:customer_id",
+        "model_id": "model.test_project.raw_customers",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "column": "order_id",
+        "data_type": null,
+        "database": "test_project",
+        "description": null,
+        "id": "model.test_project.raw_orders.order_id",
+        "label": "raw_orders:order_id",
+        "model_id": "model.test_project.raw_orders",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "column": "payment_id",
+        "data_type": null,
+        "database": "test_project",
+        "description": null,
+        "id": "model.test_project.raw_payments.payment_id",
+        "label": "raw_payments:payment_id",
+        "model_id": "model.test_project.raw_payments",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "column": "customer_id",
+        "data_type": null,
+        "database": "test_project",
+        "description": null,
+        "id": "model.test_project.stg_customers.customer_id",
+        "label": "stg_customers:customer_id",
+        "model_id": "model.test_project.stg_customers",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "column": "order_id",
+        "data_type": null,
+        "database": "test_project",
+        "description": null,
+        "id": "model.test_project.stg_orders.order_id",
+        "label": "stg_orders:order_id",
+        "model_id": "model.test_project.stg_orders",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "column": "payment_id",
+        "data_type": null,
+        "database": "test_project",
+        "description": null,
+        "id": "model.test_project.stg_payments.payment_id",
+        "label": "stg_payments:payment_id",
+        "model_id": "model.test_project.stg_payments",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      }
+    ]
+  },
+  "GET /lineage/columns/evolution": {
+    "added": [],
+    "available": false,
+    "baseline_version": null,
+    "changed": [],
+    "current_version": null,
+    "message": "Demo contains a single manifest version; evolution needs two.",
+    "removed": [],
+    "status_by_id": {},
+    "summary": null
+  },
+  "GET /lineage/downstream/model.test_project.customers": {
+    "downstream": [],
+    "upstream": [
+      "model.test_project.raw_customers",
+      "model.test_project.raw_orders",
+      "model.test_project.raw_payments",
+      "model.test_project.stg_customers",
+      "model.test_project.stg_orders",
+      "model.test_project.stg_payments"
+    ]
+  },
+  "GET /lineage/downstream/model.test_project.customers?column=customer_id": {
+    "downstream": [
+      "model.test_project.customers.customer_id"
+    ],
+    "upstream": [
+      "model.test_project.customers.customer_id"
+    ]
+  },
+  "GET /lineage/downstream/model.test_project.orders": {
+    "downstream": [],
+    "upstream": [
+      "model.test_project.raw_orders",
+      "model.test_project.raw_payments",
+      "model.test_project.stg_orders",
+      "model.test_project.stg_payments"
+    ]
+  },
+  "GET /lineage/downstream/model.test_project.orders?column=order_id": {
+    "downstream": [
+      "model.test_project.orders.order_id"
+    ],
+    "upstream": [
+      "model.test_project.orders.order_id"
+    ]
+  },
+  "GET /lineage/downstream/model.test_project.raw_customers": {
+    "downstream": [
+      "model.test_project.customers",
+      "model.test_project.stg_customers"
+    ],
+    "upstream": []
+  },
+  "GET /lineage/downstream/model.test_project.raw_customers?column=customer_id": {
+    "downstream": [
+      "model.test_project.stg_customers.customer_id"
+    ],
+    "upstream": []
+  },
+  "GET /lineage/downstream/model.test_project.raw_orders": {
+    "downstream": [
+      "model.test_project.customers",
+      "model.test_project.orders",
+      "model.test_project.stg_orders"
+    ],
+    "upstream": []
+  },
+  "GET /lineage/downstream/model.test_project.raw_orders?column=order_id": {
+    "downstream": [
+      "model.test_project.stg_orders.order_id"
+    ],
+    "upstream": []
+  },
+  "GET /lineage/downstream/model.test_project.raw_payments": {
+    "downstream": [
+      "model.test_project.customers",
+      "model.test_project.orders",
+      "model.test_project.stg_payments"
+    ],
+    "upstream": []
+  },
+  "GET /lineage/downstream/model.test_project.raw_payments?column=payment_id": {
+    "downstream": [
+      "model.test_project.stg_payments.payment_id"
+    ],
+    "upstream": []
+  },
+  "GET /lineage/downstream/model.test_project.stg_customers": {
+    "downstream": [
+      "model.test_project.customers"
+    ],
+    "upstream": [
+      "model.test_project.raw_customers"
+    ]
+  },
+  "GET /lineage/downstream/model.test_project.stg_customers?column=customer_id": {
+    "downstream": [],
+    "upstream": [
+      "model.test_project.raw_customers.customer_id"
+    ]
+  },
+  "GET /lineage/downstream/model.test_project.stg_orders": {
+    "downstream": [
+      "model.test_project.customers",
+      "model.test_project.orders"
+    ],
+    "upstream": [
+      "model.test_project.raw_orders"
+    ]
+  },
+  "GET /lineage/downstream/model.test_project.stg_orders?column=order_id": {
+    "downstream": [],
+    "upstream": [
+      "model.test_project.raw_orders.order_id"
+    ]
+  },
+  "GET /lineage/downstream/model.test_project.stg_payments": {
+    "downstream": [
+      "model.test_project.customers",
+      "model.test_project.orders"
+    ],
+    "upstream": [
+      "model.test_project.raw_payments"
+    ]
+  },
+  "GET /lineage/downstream/model.test_project.stg_payments?column=payment_id": {
+    "downstream": [],
+    "upstream": [
+      "model.test_project.raw_payments.payment_id"
+    ]
+  },
+  "GET /lineage/graph": {
+    "edges": [
+      {
+        "source": "model.test_project.raw_customers",
+        "target": "model.test_project.stg_customers"
+      },
+      {
+        "source": "model.test_project.raw_orders",
+        "target": "model.test_project.stg_orders"
+      },
+      {
+        "source": "model.test_project.raw_payments",
+        "target": "model.test_project.stg_payments"
+      },
+      {
+        "source": "model.test_project.stg_customers",
+        "target": "model.test_project.customers"
+      },
+      {
+        "source": "model.test_project.stg_orders",
+        "target": "model.test_project.customers"
+      },
+      {
+        "source": "model.test_project.stg_orders",
+        "target": "model.test_project.orders"
+      },
+      {
+        "source": "model.test_project.stg_payments",
+        "target": "model.test_project.customers"
+      },
+      {
+        "source": "model.test_project.stg_payments",
+        "target": "model.test_project.orders"
+      }
+    ],
+    "groups": [
+      {
+        "id": "schema:test_project.main",
+        "label": "test_project.main",
+        "members": [
+          "model.test_project.customers",
+          "model.test_project.orders",
+          "model.test_project.raw_customers",
+          "model.test_project.raw_orders",
+          "model.test_project.raw_payments",
+          "model.test_project.stg_customers",
+          "model.test_project.stg_orders",
+          "model.test_project.stg_payments"
+        ],
+        "type": "schema"
+      },
+      {
+        "id": "resource:model",
+        "label": "model",
+        "members": [
+          "model.test_project.customers",
+          "model.test_project.orders",
+          "model.test_project.raw_customers",
+          "model.test_project.raw_orders",
+          "model.test_project.raw_payments",
+          "model.test_project.stg_customers",
+          "model.test_project.stg_orders",
+          "model.test_project.stg_payments"
+        ],
+        "type": "resource_type"
+      }
+    ],
+    "nodes": [
+      {
+        "database": "test_project",
+        "id": "model.test_project.customers",
+        "label": "customers",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "database": "test_project",
+        "id": "model.test_project.orders",
+        "label": "orders",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "database": "test_project",
+        "id": "model.test_project.raw_customers",
+        "label": "raw_customers",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "database": "test_project",
+        "id": "model.test_project.raw_orders",
+        "label": "raw_orders",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "database": "test_project",
+        "id": "model.test_project.raw_payments",
+        "label": "raw_payments",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "database": "test_project",
+        "id": "model.test_project.stg_customers",
+        "label": "stg_customers",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "database": "test_project",
+        "id": "model.test_project.stg_orders",
+        "label": "stg_orders",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      },
+      {
+        "database": "test_project",
+        "id": "model.test_project.stg_payments",
+        "label": "stg_payments",
+        "schema": "main",
+        "tags": [],
+        "type": "model"
+      }
+    ]
+  },
+  "GET /lineage/groups": [
+    {
+      "id": "schema:test_project.main",
+      "label": "test_project.main",
+      "members": [
+        "model.test_project.customers",
+        "model.test_project.orders",
+        "model.test_project.raw_customers",
+        "model.test_project.raw_orders",
+        "model.test_project.raw_payments",
+        "model.test_project.stg_customers",
+        "model.test_project.stg_orders",
+        "model.test_project.stg_payments"
+      ],
+      "type": "schema"
+    },
+    {
+      "id": "resource:model",
+      "label": "model",
+      "members": [
+        "model.test_project.customers",
+        "model.test_project.orders",
+        "model.test_project.raw_customers",
+        "model.test_project.raw_orders",
+        "model.test_project.raw_payments",
+        "model.test_project.stg_customers",
+        "model.test_project.stg_orders",
+        "model.test_project.stg_payments"
+      ],
+      "type": "resource_type"
+    }
+  ],
+  "GET /lineage/model/model.test_project.customers": {
+    "children": [],
+    "columns": {
+      "customer_id": {
+        "description": null,
+        "type": null
+      }
+    },
+    "database": "test_project",
+    "model_id": "model.test_project.customers",
+    "parents": [
+      "model.test_project.stg_customers",
+      "model.test_project.stg_orders",
+      "model.test_project.stg_payments"
+    ],
+    "schema": "main",
+    "tags": []
+  },
+  "GET /lineage/model/model.test_project.orders": {
+    "children": [],
+    "columns": {
+      "order_id": {
+        "description": null,
+        "type": null
+      }
+    },
+    "database": "test_project",
+    "model_id": "model.test_project.orders",
+    "parents": [
+      "model.test_project.stg_orders",
+      "model.test_project.stg_payments"
+    ],
+    "schema": "main",
+    "tags": []
+  },
+  "GET /lineage/model/model.test_project.raw_customers": {
+    "children": [
+      "model.test_project.stg_customers"
+    ],
+    "columns": {
+      "customer_id": {
+        "description": null,
+        "type": null
+      }
+    },
+    "database": "test_project",
+    "model_id": "model.test_project.raw_customers",
+    "parents": [],
+    "schema": "main",
+    "tags": []
+  },
+  "GET /lineage/model/model.test_project.raw_orders": {
+    "children": [
+      "model.test_project.stg_orders"
+    ],
+    "columns": {
+      "order_id": {
+        "description": null,
+        "type": null
+      }
+    },
+    "database": "test_project",
+    "model_id": "model.test_project.raw_orders",
+    "parents": [],
+    "schema": "main",
+    "tags": []
+  },
+  "GET /lineage/model/model.test_project.raw_payments": {
+    "children": [
+      "model.test_project.stg_payments"
+    ],
+    "columns": {
+      "payment_id": {
+        "description": null,
+        "type": null
+      }
+    },
+    "database": "test_project",
+    "model_id": "model.test_project.raw_payments",
+    "parents": [],
+    "schema": "main",
+    "tags": []
+  },
+  "GET /lineage/model/model.test_project.stg_customers": {
+    "children": [
+      "model.test_project.customers"
+    ],
+    "columns": {
+      "customer_id": {
+        "description": null,
+        "type": null
+      }
+    },
+    "database": "test_project",
+    "model_id": "model.test_project.stg_customers",
+    "parents": [
+      "model.test_project.raw_customers"
+    ],
+    "schema": "main",
+    "tags": []
+  },
+  "GET /lineage/model/model.test_project.stg_orders": {
+    "children": [
+      "model.test_project.customers",
+      "model.test_project.orders"
+    ],
+    "columns": {
+      "order_id": {
+        "description": null,
+        "type": null
+      }
+    },
+    "database": "test_project",
+    "model_id": "model.test_project.stg_orders",
+    "parents": [
+      "model.test_project.raw_orders"
+    ],
+    "schema": "main",
+    "tags": []
+  },
+  "GET /lineage/model/model.test_project.stg_payments": {
+    "children": [
+      "model.test_project.customers",
+      "model.test_project.orders"
+    ],
+    "columns": {
+      "payment_id": {
+        "description": null,
+        "type": null
+      }
+    },
+    "database": "test_project",
+    "model_id": "model.test_project.stg_payments",
+    "parents": [
+      "model.test_project.raw_payments"
+    ],
+    "schema": "main",
+    "tags": []
+  },
+  "GET /lineage/upstream/model.test_project.customers": {
+    "downstream": [],
+    "upstream": [
+      "model.test_project.raw_customers",
+      "model.test_project.raw_orders",
+      "model.test_project.raw_payments",
+      "model.test_project.stg_customers",
+      "model.test_project.stg_orders",
+      "model.test_project.stg_payments"
+    ]
+  },
+  "GET /lineage/upstream/model.test_project.customers?column=customer_id": {
+    "downstream": [
+      "model.test_project.customers.customer_id"
+    ],
+    "upstream": [
+      "model.test_project.customers.customer_id"
+    ]
+  },
+  "GET /lineage/upstream/model.test_project.orders": {
+    "downstream": [],
+    "upstream": [
+      "model.test_project.raw_orders",
+      "model.test_project.raw_payments",
+      "model.test_project.stg_orders",
+      "model.test_project.stg_payments"
+    ]
+  },
+  "GET /lineage/upstream/model.test_project.orders?column=order_id": {
+    "downstream": [
+      "model.test_project.orders.order_id"
+    ],
+    "upstream": [
+      "model.test_project.orders.order_id"
+    ]
+  },
+  "GET /lineage/upstream/model.test_project.raw_customers": {
+    "downstream": [
+      "model.test_project.customers",
+      "model.test_project.stg_customers"
+    ],
+    "upstream": []
+  },
+  "GET /lineage/upstream/model.test_project.raw_customers?column=customer_id": {
+    "downstream": [
+      "model.test_project.stg_customers.customer_id"
+    ],
+    "upstream": []
+  },
+  "GET /lineage/upstream/model.test_project.raw_orders": {
+    "downstream": [
+      "model.test_project.customers",
+      "model.test_project.orders",
+      "model.test_project.stg_orders"
+    ],
+    "upstream": []
+  },
+  "GET /lineage/upstream/model.test_project.raw_orders?column=order_id": {
+    "downstream": [
+      "model.test_project.stg_orders.order_id"
+    ],
+    "upstream": []
+  },
+  "GET /lineage/upstream/model.test_project.raw_payments": {
+    "downstream": [
+      "model.test_project.customers",
+      "model.test_project.orders",
+      "model.test_project.stg_payments"
+    ],
+    "upstream": []
+  },
+  "GET /lineage/upstream/model.test_project.raw_payments?column=payment_id": {
+    "downstream": [
+      "model.test_project.stg_payments.payment_id"
+    ],
+    "upstream": []
+  },
+  "GET /lineage/upstream/model.test_project.stg_customers": {
+    "downstream": [
+      "model.test_project.customers"
+    ],
+    "upstream": [
+      "model.test_project.raw_customers"
+    ]
+  },
+  "GET /lineage/upstream/model.test_project.stg_customers?column=customer_id": {
+    "downstream": [],
+    "upstream": [
+      "model.test_project.raw_customers.customer_id"
+    ]
+  },
+  "GET /lineage/upstream/model.test_project.stg_orders": {
+    "downstream": [
+      "model.test_project.customers",
+      "model.test_project.orders"
+    ],
+    "upstream": [
+      "model.test_project.raw_orders"
+    ]
+  },
+  "GET /lineage/upstream/model.test_project.stg_orders?column=order_id": {
+    "downstream": [],
+    "upstream": [
+      "model.test_project.raw_orders.order_id"
+    ]
+  },
+  "GET /lineage/upstream/model.test_project.stg_payments": {
+    "downstream": [
+      "model.test_project.customers",
+      "model.test_project.orders"
+    ],
+    "upstream": [
+      "model.test_project.raw_payments"
+    ]
+  },
+  "GET /lineage/upstream/model.test_project.stg_payments?column=payment_id": {
+    "downstream": [],
+    "upstream": [
+      "model.test_project.raw_payments.payment_id"
+    ]
+  },
+  "GET /models": [
+    {
+      "alias": "customers",
+      "database": "test_project",
+      "depends_on": [
+        "model.test_project.stg_customers",
+        "model.test_project.stg_orders",
+        "model.test_project.stg_payments"
+      ],
+      "name": "customers",
+      "resource_type": "model",
+      "schema": "main",
+      "tags": [],
+      "unique_id": "model.test_project.customers"
+    },
+    {
+      "alias": "orders",
+      "database": "test_project",
+      "depends_on": [
+        "model.test_project.stg_orders",
+        "model.test_project.stg_payments"
+      ],
+      "name": "orders",
+      "resource_type": "model",
+      "schema": "main",
+      "tags": [],
+      "unique_id": "model.test_project.orders"
+    },
+    {
+      "alias": "stg_customers",
+      "database": "test_project",
+      "depends_on": [
+        "model.test_project.raw_customers"
+      ],
+      "name": "stg_customers",
+      "resource_type": "model",
+      "schema": "main",
+      "tags": [],
+      "unique_id": "model.test_project.stg_customers"
+    },
+    {
+      "alias": "stg_payments",
+      "database": "test_project",
+      "depends_on": [
+        "model.test_project.raw_payments"
+      ],
+      "name": "stg_payments",
+      "resource_type": "model",
+      "schema": "main",
+      "tags": [],
+      "unique_id": "model.test_project.stg_payments"
+    },
+    {
+      "alias": "stg_orders",
+      "database": "test_project",
+      "depends_on": [
+        "model.test_project.raw_orders"
+      ],
+      "name": "stg_orders",
+      "resource_type": "model",
+      "schema": "main",
+      "tags": [],
+      "unique_id": "model.test_project.stg_orders"
+    },
+    {
+      "alias": "raw_payments",
+      "database": "test_project",
+      "depends_on": [],
+      "name": "raw_payments",
+      "resource_type": "model",
+      "schema": "main",
+      "tags": [],
+      "unique_id": "model.test_project.raw_payments"
+    },
+    {
+      "alias": "raw_customers",
+      "database": "test_project",
+      "depends_on": [],
+      "name": "raw_customers",
+      "resource_type": "model",
+      "schema": "main",
+      "tags": [],
+      "unique_id": "model.test_project.raw_customers"
+    },
+    {
+      "alias": "raw_orders",
+      "database": "test_project",
+      "depends_on": [],
+      "name": "raw_orders",
+      "resource_type": "model",
+      "schema": "main",
+      "tags": [],
+      "unique_id": "model.test_project.raw_orders"
+    }
+  ],
+  "GET /models/model.test_project.customers": {
+    "alias": "customers",
+    "children": [
+      "test.test_project.not_null_customers_customer_id.5c9bf9911d",
+      "test.test_project.unique_customers_customer_id.c5af1ff4b1"
+    ],
+    "columns": {
+      "customer_id": {
+        "constraints": [],
+        "data_type": null,
+        "description": "",
+        "meta": {},
+        "name": "customer_id",
+        "quote": null,
+        "tags": []
+      }
+    },
+    "database": "test_project",
+    "depends_on": [
+      "model.test_project.stg_customers",
+      "model.test_project.stg_orders",
+      "model.test_project.stg_payments"
+    ],
+    "description": "Customer dimension with order and payment metrics.",
+    "name": "customers",
+    "resource_type": "model",
+    "schema": "main",
+    "tags": [],
+    "unique_id": "model.test_project.customers"
+  },
+  "GET /models/model.test_project.orders": {
+    "alias": "orders",
+    "children": [
+      "test.test_project.not_null_orders_order_id.cf6c17daed",
+      "test.test_project.unique_orders_order_id.fed79b3a6e"
+    ],
+    "columns": {
+      "order_id": {
+        "constraints": [],
+        "data_type": null,
+        "description": "",
+        "meta": {},
+        "name": "order_id",
+        "quote": null,
+        "tags": []
+      }
+    },
+    "database": "test_project",
+    "depends_on": [
+      "model.test_project.stg_orders",
+      "model.test_project.stg_payments"
+    ],
+    "description": "Order fact table with payment rollups.",
+    "name": "orders",
+    "resource_type": "model",
+    "schema": "main",
+    "tags": [],
+    "unique_id": "model.test_project.orders"
+  },
+  "GET /models/model.test_project.raw_customers": {
+    "alias": "raw_customers",
+    "children": [
+      "model.test_project.stg_customers",
+      "test.test_project.not_null_raw_customers_customer_id.ad2454198a",
+      "test.test_project.unique_raw_customers_customer_id.4be8a71a17"
+    ],
+    "columns": {
+      "customer_id": {
+        "constraints": [],
+        "data_type": null,
+        "description": "",
+        "meta": {},
+        "name": "customer_id",
+        "quote": null,
+        "tags": []
+      }
+    },
+    "database": "test_project",
+    "depends_on": [],
+    "description": "Raw customer records for the demo project.",
+    "name": "raw_customers",
+    "resource_type": "model",
+    "schema": "main",
+    "tags": [],
+    "unique_id": "model.test_project.raw_customers"
+  },
+  "GET /models/model.test_project.raw_orders": {
+    "alias": "raw_orders",
+    "children": [
+      "model.test_project.stg_orders",
+      "test.test_project.not_null_raw_orders_order_id.e74425a338",
+      "test.test_project.unique_raw_orders_order_id.dd9c335233"
+    ],
+    "columns": {
+      "order_id": {
+        "constraints": [],
+        "data_type": null,
+        "description": "",
+        "meta": {},
+        "name": "order_id",
+        "quote": null,
+        "tags": []
+      }
+    },
+    "database": "test_project",
+    "depends_on": [],
+    "description": "Raw order records for the demo project.",
+    "name": "raw_orders",
+    "resource_type": "model",
+    "schema": "main",
+    "tags": [],
+    "unique_id": "model.test_project.raw_orders"
+  },
+  "GET /models/model.test_project.raw_payments": {
+    "alias": "raw_payments",
+    "children": [
+      "model.test_project.stg_payments",
+      "test.test_project.not_null_raw_payments_payment_id.86160951e7",
+      "test.test_project.unique_raw_payments_payment_id.27c95761d1"
+    ],
+    "columns": {
+      "payment_id": {
+        "constraints": [],
+        "data_type": null,
+        "description": "",
+        "meta": {},
+        "name": "payment_id",
+        "quote": null,
+        "tags": []
+      }
+    },
+    "database": "test_project",
+    "depends_on": [],
+    "description": "Raw payment records for the demo project.",
+    "name": "raw_payments",
+    "resource_type": "model",
+    "schema": "main",
+    "tags": [],
+    "unique_id": "model.test_project.raw_payments"
+  },
+  "GET /models/model.test_project.stg_customers": {
+    "alias": "stg_customers",
+    "children": [
+      "model.test_project.customers",
+      "test.test_project.not_null_stg_customers_customer_id.e2cfb1f9aa",
+      "test.test_project.unique_stg_customers_customer_id.c7614daada"
+    ],
+    "columns": {
+      "customer_id": {
+        "constraints": [],
+        "data_type": null,
+        "description": "",
+        "meta": {},
+        "name": "customer_id",
+        "quote": null,
+        "tags": []
+      }
+    },
+    "database": "test_project",
+    "depends_on": [
+      "model.test_project.raw_customers"
+    ],
+    "description": "Staged customer records.",
+    "name": "stg_customers",
+    "resource_type": "model",
+    "schema": "main",
+    "tags": [],
+    "unique_id": "model.test_project.stg_customers"
+  },
+  "GET /models/model.test_project.stg_orders": {
+    "alias": "stg_orders",
+    "children": [
+      "model.test_project.customers",
+      "model.test_project.orders",
+      "test.test_project.not_null_stg_orders_order_id.81cfe2fe64",
+      "test.test_project.unique_stg_orders_order_id.e3b841c71a"
+    ],
+    "columns": {
+      "order_id": {
+        "constraints": [],
+        "data_type": null,
+        "description": "",
+        "meta": {},
+        "name": "order_id",
+        "quote": null,
+        "tags": []
+      }
+    },
+    "database": "test_project",
+    "depends_on": [
+      "model.test_project.raw_orders"
+    ],
+    "description": "Staged order records.",
+    "name": "stg_orders",
+    "resource_type": "model",
+    "schema": "main",
+    "tags": [],
+    "unique_id": "model.test_project.stg_orders"
+  },
+  "GET /models/model.test_project.stg_payments": {
+    "alias": "stg_payments",
+    "children": [
+      "model.test_project.customers",
+      "model.test_project.orders",
+      "test.test_project.not_null_stg_payments_payment_id.c19cc50075",
+      "test.test_project.unique_stg_payments_payment_id.3744510712"
+    ],
+    "columns": {
+      "payment_id": {
+        "constraints": [],
+        "data_type": null,
+        "description": "",
+        "meta": {},
+        "name": "payment_id",
+        "quote": null,
+        "tags": []
+      }
+    },
+    "database": "test_project",
+    "depends_on": [
+      "model.test_project.raw_payments"
+    ],
+    "description": "Staged payment records.",
+    "name": "stg_payments",
+    "resource_type": "model",
+    "schema": "main",
+    "tags": [],
+    "unique_id": "model.test_project.stg_payments"
+  },
+  "GET /row-lineage/models": {
+    "models": []
+  },
+  "GET /row-lineage/status": {
+    "enabled": false,
+    "reason": "Not available in demo"
+  },
+  "GET /schedules/environments": [],
+  "GET /workspaces": [
+    {
+      "artifacts_path": "/Users/remisharoon/lab/prop-intel-data/dbt-Workbench/sample_artifacts",
+      "description": "Read-only demo built from sample_artifacts",
+      "id": 0,
+      "key": "sample",
+      "name": "Sample dbt project"
+    }
+  ],
+  "GET /workspaces/active": {
+    "artifacts_path": "/Users/remisharoon/lab/prop-intel-data/dbt-Workbench/sample_artifacts",
+    "description": "Read-only demo built from sample_artifacts",
+    "id": 0,
+    "key": "sample",
+    "name": "Sample dbt project"
+  }
+}

@@ -127,6 +127,18 @@ export function createDocusaurusConfig(
       ],
     ],
     plugins: [
+      // Registers /app as a valid route for link checking; the real static app
+      // is copied over this placeholder by the Pages workflow.
+      () => ({
+        name: 'demo-app-route',
+        allContentLoaded({actions}: any) {
+          actions.addRoute({
+            path: `${baseUrl}app`,
+            exact: false,
+            component: '@site/src/pages/demo.tsx',
+          })
+        },
+      }),
       createRobotsTxtPlugin,
       [
         '@easyops-cn/docusaurus-search-local',
@@ -204,7 +216,7 @@ export function createDocusaurusConfig(
           src: 'img/brand.svg',
         },
         items: [
-          { to: '/demo/', label: 'Live Demo', position: 'left' },
+          { to: '/app/', label: 'Live Demo', position: 'left' },
           { to: '/docs/quickstart-docker/', label: 'Quickstart', position: 'left' },
           {
             to: '/docs/lineage-overview/',

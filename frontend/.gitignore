@@ -90,6 +90,7 @@ out
 # Nuxt.js build output
 .nuxt
 dist
+dist-demo
 
 # Docusaurus build output
 .docusaurus
