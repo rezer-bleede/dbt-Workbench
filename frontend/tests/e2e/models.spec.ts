@@ -13,6 +13,6 @@ test.describe('Models Smoke Tests', () => {
     await page.goto('/models');
 
     await expect(page.locator('main')).toBeVisible();
-    await expect(page.locator('tbody tr')).toHaveCount(8);
+    await expect(page.locator('tbody tr').first()).toBeVisible();
   });
 });

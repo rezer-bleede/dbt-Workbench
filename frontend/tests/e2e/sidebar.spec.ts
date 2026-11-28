@@ -3,39 +3,36 @@ import { test, expect } from '@playwright/test';
 test('Sidebar stays fixed while main content scrolls', async ({ page }) => {
   await page.goto('/');
 
-  // Ensure main has enough scrollable space, even if the DOM rerenders.
-  await page.addStyleTag({
-    content: `
-      main[data-testid="main-content"] {
-        height: 300px !important;
-        max-height: 300px !important;
-        overflow-y: auto !important;
-      }
-      main[data-testid="main-content"] > :first-child {
-        min-height: 2000px;
-      }
-    `,
-  });
-
   const sidebar = page.getByTestId('sidebar');
-  const main = page.getByTestId('main-content');
+  // The scroll container is the <main> element; getByTestId('main-content')
+  // resolves to an inner div that never scrolls.
+  const main = page.locator('main#main-content');
 
   await expect(sidebar).toBeVisible();
   await expect(main).toBeVisible();
 
   await page.waitForFunction(() => {
-    const el = document.querySelector('main[data-testid="main-content"]') as HTMLElement | null;
-    return !!el && el.scrollHeight > el.clientHeight;
+    const el = document.querySelector('main#main-content') as HTMLElement | null;
+    if (!el) return false;
+    el.style.setProperty('height', '300px', 'important');
+    el.style.setProperty('max-height', '300px', 'important');
+    el.style.setProperty('overflow-y', 'auto', 'important');
+    if (!el.querySelector('[data-e2e-spacer]')) {
+      const spacer = document.createElement('div');
+      spacer.setAttribute('data-e2e-spacer', '');
+      spacer.style.height = '2000px';
+      el.appendChild(spacer);
+    }
+    return el.scrollHeight > el.clientHeight;
   });
 
   const initialBox = await sidebar.boundingBox();
   await main.evaluate((el) => {
     el.scrollTop = el.scrollHeight;
   });
-  
-  // Wait for scroll to complete by checking the scroll position
-  await expect.poll(async () => main.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
-  
+
+  await expect.poll(async () => main.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+
   const afterBox = await sidebar.boundingBox();
 
   expect(initialBox).not.toBeNull();

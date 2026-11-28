@@ -34,7 +34,9 @@ describe('App layout', () => {
       </MemoryRouter>,
     )
 
-    const appShell = container.firstElementChild as HTMLElement | null
+    // The outer wrapper hosts the optional demo banner; the scroll shell is
+    // the overflow-hidden child that contains the sidebar and main.
+    const appShell = container.querySelector('.overflow-hidden') as HTMLElement | null
     expect(appShell).not.toBeNull()
     expect(appShell).toHaveClass('overflow-hidden')
 

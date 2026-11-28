@@ -12,7 +12,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
-  workers: isCI ? 1 : undefined,
+  // One backend instance shares a single SQLAlchemy pool; parallel page loads
+  // starve it and make smoke tests flaky. Keep browser workers serial.
+  workers: 1,
   reporter: [
     ['list'],
     ['html', { open: 'never' }],
