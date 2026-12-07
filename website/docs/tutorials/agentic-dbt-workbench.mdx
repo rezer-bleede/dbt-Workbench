@@ -1,0 +1,134 @@
+---
+title: "The Analyst That Never Sleeps: Running dbt-Workbench in a Fully Agentic Data Project"
+description: "A practical guide to running dbt-Workbench in agent mode: API-key identities, MCP tools, autonomy policy, run-then-poll, and the audit trail that makes autonomy trustworthy."
+slug: /tutorials/agentic-dbt-workbench
+keywords: [agentic dbt, dbt agent mode, dbt automation, dbt MCP, autonomous data pipeline, dbt-Workbench]
+seo_primary_keyword: "agentic dbt workflow"
+seo_intent: "tutorial"
+last_reviewed: "2026-12-07"
+---
+
+import GitHubCta from '@site/src/components/seo/GitHubCta';
+
+# The Analyst That Never Sleeps
+
+### Running dbt-Workbench in a fully agentic data project
+
+<GitHubCta
+  position="top"
+  campaign="tutorials-agentic-dbt-workbench-top"
+  label="Explore dbt-Workbench on GitHub"
+/>
+
+It's Monday morning and nobody has opened a laptop yet. Overnight, an agent with its own API key ran the models, hit a failing test on `fct_orders`, pulled the run logs, and wrote a short note: the upstream `stg_payments` model dropped a column, here's the patch, and I stopped before touching anything destructive. The first thing a human does that day is read three paragraphs and decide. Not scroll a stack trace.
+
+That's the pitch for agentic data work, and like most pitches it hides the interesting part in the middle. "Fully agentic" is a vibe word until you ask what the agent actually is. In dbt-Workbench, it's something pleasantly boring: a principal with an API key, a workspace scope, a role, and a policy that says what it may do without asking. No magic, no sentient dashboard. Just a coworker that never gets tired of polling.
+
+Here's how to set that up without fooling yourself about what you've built. If you don't have an instance yet, [Quickstart with Docker Compose](/docs/quickstart-docker/) is the short version.
+
+## Give the agent a name badge
+
+The first mistake is treating the agent as the UI with a robot voice. Don't. dbt-Workbench runs two modes side by side: the browser UI, where a human logs in with JWT and confirms AI actions, and agent mode, where an API-key principal can drive every capability without a human in the loop.
+
+The key is bootstrapped from the environment:
+
+```bash
+AGENT_API_KEY=dbw_...
+AGENT_API_KEY_NAME=agent
+AGENT_API_KEY_ROLE=developer
+AGENT_API_KEY_WORKSPACE_IDS=[1]
+```
+
+Generate the secret yourself:
+
+```bash
+python3 -c "import secrets; print('dbw_' + secrets.token_urlsafe(32))"
+```
+
+The backend stores only the SHA-256 hash, then applies the configured role and workspace scope at startup. That's the part I'd underline: the agent is not a superuser by accident. It's a `developer` scoped to workspace 1 unless you deliberately make it something else. Its RBAC is enforced exactly like a human's (the same model described in [dbt RBAC and authentication](/docs/auth-rbac/)), which means you can hand it a real job without handing it the whole building.
+
+Rotate keys the way you'd rotate any credential: revoke the old one through `DELETE /auth/api-keys/{id}`, set a new `AGENT_API_KEY`. A revoked key is never silently un-revoked, which is the kind of sentence that should be boring and is.
+
+## Let it read the contract
+
+Agents that guess are expensive. The instance publishes its contract at `GET /agent/capabilities`, and the full API lives at `/openapi.json` with Swagger at `/docs`. Point the agent there before it writes a single request. A capabilities endpoint is a small thing that saves a large amount of "why is it calling an endpoint from 2023".
+
+The same goes for workspace selection. Every request carries `X-Workspace-Id` (or `?workspace_id=1`). An agent that doesn't know which workspace it's in is not autonomous, it's lost with confidence.
+
+## MCP is how it gets hands
+
+An API key gets the agent through the door. MCP is what lets it actually do things. dbt-Workbench runs an MCP server that proxies the REST API and inherits the key's RBAC and workspace scope, with tools covering workspace discovery, lineage, catalog search, artifacts, models, run history and logs, schedules, SQL, dbt commands, plugins, and profiles. The setup details live in [AI MCP connectivity](/docs/ai-mcp-connectivity/), and the broader copilot picture is in the [AI copilot overview](/docs/ai-overview/).
+
+For a local client, stdio is the shortest path:
+
+```json
+{
+  "mcpServers": {
+    "dbt-workbench": {
+      "command": "python3",
+      "args": ["-m", "app.mcp_server", "--api-url", "http://localhost:8080"],
+      "env": {
+        "PYTHONPATH": "/absolute/path/to/dbt-Workbench/backend",
+        "DBT_WORKBENCH_API_KEY": "dbw_...",
+        "DBT_WORKBENCH_WORKSPACE_ID": "1"
+      }
+    }
+  }
+}
+```
+
+For a remote agent, `docker compose` already runs an MCP sidecar at `http://127.0.0.1:8095/mcp` using streamable HTTP. Keep that bound to localhost or put your own authentication in front of it; the HTTP transport holds the configured key, so it is exactly as sensitive as that key.
+
+There's also `api_request`, a generic passthrough for any REST endpoint the agent needs that isn't wrapped as a named tool. It only accepts relative paths, so it can't quietly proxy your agent to another host. Small constraint, good sleep.
+
+## Set the autonomy dial on purpose
+
+This is the section to read twice. Agent principals follow the workspace autonomy policy:
+
+- `manual`: nothing runs automatically; every AI action needs explicit confirmation.
+- `auto_safe` (the default): read-only SQL, `dbt test`, `dbt deps`, and `docs generate` run on their own.
+- `auto_all`: anything the key's role allows runs automatically.
+
+Set it per workspace with `PUT /ai/settings` or change the default with `AI_AGENT_AUTONOMY`. Destructive SQL (`DROP`, `DELETE`, `UPDATE`, `INSERT`, `ALTER`) is always classified high, whatever the dial says. And the policy is enforced in both the chat orchestrator and the confirmation endpoint, so an agent can't route around it by calling confirmation directly. Human users aren't subject to the policy; that asymmetry is the point. The agent gets guardrails, the person gets judgment. The full permission model is in [AI security and RBAC](/docs/ai-security-rbac/).
+
+My advice: start at `auto_safe` and stay there until you have a week of traces you actually trust. `auto_all` is not a personality trait, it's a decision about blast radius.
+
+## Run, then poll
+
+The unglamorous pattern that makes agents reliable:
+
+```bash
+curl -X POST http://localhost:8080/execution/runs \
+  -H "Authorization: Bearer $AGENT_API_KEY" \
+  -H "X-Workspace-Id: 1" \
+  -H "Content-Type: application/json" \
+  -d '{"command": "run", "parameters": {"select": "stg_orders"}}'
+
+curl http://localhost:8080/execution/runs/<run_id> \
+  -H "Authorization: Bearer $AGENT_API_KEY" -H "X-Workspace-Id: 1"
+
+curl http://localhost:8080/execution/runs/<run_id>/logs \
+  -H "Authorization: Bearer $AGENT_API_KEY" -H "X-Workspace-Id: 1"
+```
+
+Create the run, poll its status, read the logs. This is the same execution plane described in [dbt run orchestration](/docs/run-orchestration/); if you'd rather put the work on a clock than a loop, hand it to the [dbt scheduler](/docs/scheduler/). One honest caveat: run creation isn't idempotent yet. If a request times out, list `GET /execution/runs` and reuse the existing run id instead of firing a second run and wondering why your warehouse is doing double shifts. Agents are very good at retrying, which is precisely why you have to tell them where not to.
+
+## Trust is a log file
+
+The reason I'd let this thing near a real project is not that it's clever. It's that it leaves receipts. Every tool call in the agentic copilot is recorded in `ai_tool_traces`, up to eight steps per chat, and run history plus [artifacts](/docs/artifacts/) give you the same timeline a human would get. When the agent proposes a fix, it's a proposal with context, not a mystery mutation.
+
+That's the actual bar for autonomy in a data project: can I reconstruct what happened at 2am from what's on disk? If yes, the agent can have more rope. If no, it gets `manual` and a long probation.
+
+## What the human still does
+
+A fully agentic project is not a project with no humans. It's one where humans stop doing the typing and keep doing the deciding. You still own intent: which models matter, what "correct" means, when the dial goes up. You still review the proposals the policy held back, especially the destructive ones. You still rotate the key, scope the workspace, and read the traces when something smells.
+
+Everything else, the run, the poll, the log, the retry, the "is this the same failure as last Tuesday", the agent can have.
+
+And honestly, that's the version of agentic worth building. Not a dashboard that talks. A coworker with a name badge, a narrow scope, a seatbelt, and a paper trail. The analyst that never sleeps is fine, as long as it files its notes.
+
+<GitHubCta
+  position="bottom"
+  campaign="tutorials-agentic-dbt-workbench-bottom"
+  label="Start with the dbt-Workbench repository"
+/>

@@ -109,6 +109,7 @@ const sidebars: SidebarsConfig = {
         'tutorials/secure-dbt-ui-with-jwt-rbac',
         'tutorials/air-gapped-dbt-deployment-checklist',
         'tutorials/dbt-observability-with-run-history-and-artifacts',
+        'tutorials/agentic-dbt-workbench',
       ],
     },
   ],
