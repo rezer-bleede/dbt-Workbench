@@ -45,15 +45,18 @@ const features = [
 
 const homeFaqItems = [
   { question: 'What is dbt-Workbench?', answer: 'dbt-Workbench is an open source dbt UI for lineage visualization, run orchestration, catalog browsing, docs previews, and SQL workspace workflows.' },
-  { question: 'Is dbt-Workbench self-hosted?', answer: 'Yes. dbt-Workbench is designed for local, on-prem, and air-gapped deployments with no vendor lock-in.' },
+  { question: 'Is dbt-Workbench a free dbt Cloud alternative?', answer: 'Yes. dbt-Workbench is MIT-licensed and self-hosted, with no per-seat or per-run pricing, and is designed for local, on-prem, and air-gapped deployments.' },
+  { question: 'Does it work with dbt Core?', answer: 'Yes. dbt-Workbench runs dbt Core commands against your project and profiles, reads the generated artifacts, and keeps execution history in its own database.' },
   { question: 'Can I schedule dbt runs with cron?', answer: 'Yes. dbt-Workbench includes a scheduler with timezone-aware cron support and run history diagnostics.' },
   { question: 'Does dbt-Workbench support lineage and column lineage?', answer: 'Yes. You can explore deterministic model-level lineage and optional column-level lineage from dbt artifacts.' },
+  { question: 'Can AI agents drive dbt-Workbench?', answer: 'Yes. API keys, a REST API, an MCP server, and an autonomy policy let agents run models, query SQL, inspect lineage, and manage schedules without a human in the loop.' },
 ];
 
 const pillColor = (c: string) =>
   c === 'success' ? 'pi-pill-success' : c === 'danger' ? 'pi-pill-danger' : c === 'warning' ? 'pi-pill-warning' : 'pi-pill-neutral';
 
 export default function Home(): JSX.Element {
+  const appUrl = useBaseUrl('/app/');
   const lineageScreenshotUrl = useBaseUrl('/img/screenshots/lineage-ui.png');
   const demoGifUrl = useBaseUrl('/img/demo.gif');
   const lineageGifUrl = useBaseUrl('/img/lineage-usecase.gif');
@@ -61,17 +64,40 @@ export default function Home(): JSX.Element {
   const catalogGifUrl = useBaseUrl('/img/catalog-usecase.gif');
   const sqlGifUrl = useBaseUrl('/img/sql-usecase.gif');
   return (
-    <Layout title="dbt-Workbench: Open Source dbt UI for Lineage, Runs, and Docs" description="Open source dbt-Workbench is a dbt UI for local, on-prem, and air-gapped deployments with no vendor lock-in.">
+    <Layout title="dbt-Workbench: Self-Hosted dbt UI for Lineage, Runs, and Docs" description="Self-hosted, open source dbt UI: lineage, runs, catalog, docs, SQL workspace, scheduling and RBAC. A free dbt Cloud alternative you can run air-gapped.">
       <HomeJsonLd />
       <FaqJsonLd items={homeFaqItems} />
+
+      <section className={styles.heroBanner}>
+        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 2rem' }}>
+          <p style={{ margin: '0 0 10px', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#93c5fd' }}>
+            Open source · Self-hosted · MIT
+          </p>
+          <h1 className={styles.heroTitle}>The self-hosted dbt UI and control plane</h1>
+          <p className={styles.heroSubtitle}>
+            dbt-Workbench gives analytics and platform teams lineage, run orchestration, catalog and docs, scheduling, a SQL workspace, RBAC, and agent automation in one Docker-deployable UI you control.
+          </p>
+          <div className={styles.heroActions}>
+            <Link className="button button--primary" to={appUrl}>Open the live demo</Link>
+            <Link className="button button--secondary" to="/docs/quickstart-docker/">Docker quickstart</Link>
+            <Link className="button button--secondary" href="https://github.com/rezer-bleede/dbt-Workbench">GitHub</Link>
+          </div>
+          <div className={styles.heroLinks}>
+            <Link to="/docs/dbt-ui/">dbt UI</Link>
+            <Link to="/docs/lineage-overview/">Lineage</Link>
+            <Link to="/docs/comparisons/dbt-cloud-vs-dbt-workbench/">vs dbt Cloud</Link>
+            <Link to="/docs/air-gapped-on-prem/">Air-gapped</Link>
+          </div>
+        </div>
+      </section>
 
       <main style={{ padding: '1.5rem 2rem', maxWidth: 1280, margin: '0 auto' }}>
         {/* Header row like Dashboard */}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 24 }}>
           <div>
-            <h1 style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--color-text-primary)', margin: 0, letterSpacing: '-0.01em' }}>
+            <h2 style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--color-text-primary)', margin: 0, letterSpacing: '-0.01em' }}>
               Project Pulse
-            </h1>
+            </h2>
             <p style={{ fontSize: 12, color: 'var(--color-text-tertiary)', marginTop: 4 }}>
               bundled sample project · dbt command center
             </p>
@@ -166,6 +192,17 @@ export default function Home(): JSX.Element {
           />
         </section>
 
+        {/* dbt Cloud alternative */}
+        <section className="pi-card" style={{ padding: '1.25rem 1.5rem', marginBottom: 32, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+          <div>
+            <h2 style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--color-text-primary)', margin: '0 0 6px' }}>Looking for a dbt Cloud alternative?</h2>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--color-text-tertiary)' }}>
+              Self-hosted, MIT-licensed, and air-gap friendly - with lineage, runs, scheduling, catalog, and RBAC.
+            </p>
+          </div>
+          <Link className="button button--primary" to="/docs/comparisons/dbt-cloud-vs-dbt-workbench/">Compare dbt Cloud vs dbt-Workbench →</Link>
+        </section>
+
         {/* Documentation index re-skinned */}
         <section style={{ marginBottom: 32 }}>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--color-text-primary)', margin: '0 0 16px' }}>Documentation index</h2>
@@ -177,6 +214,7 @@ export default function Home(): JSX.Element {
                 <li><Link to="/docs/lineage-overview/">dbt lineage visualization</Link></li>
                 <li><Link to="/docs/run-orchestration/">dbt run orchestration</Link></li>
                 <li><Link to="/docs/sql-workspace/">dbt SQL workspace</Link></li>
+                <li><Link to="/docs/ai-overview/">AI copilot and agent automation</Link></li>
               </ul>
             </div>
             <div>
