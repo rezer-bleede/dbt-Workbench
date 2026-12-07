@@ -91,6 +91,7 @@ def get_ai_settings(
         "openai": secrets_service.has_secret(db, workspace.id or 0, "openai_api_key"),
         "anthropic": secrets_service.has_secret(db, workspace.id or 0, "anthropic_api_key"),
         "gemini": secrets_service.has_secret(db, workspace.id or 0, "gemini_api_key"),
+        "deeprelay": secrets_service.has_secret(db, workspace.id or 0, "deeprelay_api_key"),
     }
 
     return AiSettingsResponse(
@@ -100,6 +101,7 @@ def get_ai_settings(
         default_model_openai=row.default_model_openai,
         default_model_anthropic=row.default_model_anthropic,
         default_model_gemini=row.default_model_gemini,
+        default_model_deeprelay=row.default_model_deeprelay,
         allow_session_provider_override=row.allow_session_provider_override,
         allow_data_context_results=row.allow_data_context_results,
         allow_data_context_run_logs=row.allow_data_context_run_logs,
@@ -127,8 +129,12 @@ def update_ai_settings(
         "openai",
         "anthropic",
         "gemini",
+        "deeprelay",
     }:
-        raise HTTPException(status_code=400, detail="default_direct_provider must be openai|anthropic|gemini")
+        raise HTTPException(
+            status_code=400,
+            detail="default_direct_provider must be openai|anthropic|gemini|deeprelay",
+        )
 
     row = audit_service.update_workspace_settings(db, workspace.id or 0, updates)
     audit_service.record_action_audit(
@@ -154,6 +160,7 @@ def update_ai_settings(
         "openai": secrets_service.has_secret(db, workspace.id or 0, "openai_api_key"),
         "anthropic": secrets_service.has_secret(db, workspace.id or 0, "anthropic_api_key"),
         "gemini": secrets_service.has_secret(db, workspace.id or 0, "gemini_api_key"),
+        "deeprelay": secrets_service.has_secret(db, workspace.id or 0, "deeprelay_api_key"),
     }
 
     return AiSettingsResponse(
@@ -163,6 +170,7 @@ def update_ai_settings(
         default_model_openai=row.default_model_openai,
         default_model_anthropic=row.default_model_anthropic,
         default_model_gemini=row.default_model_gemini,
+        default_model_deeprelay=row.default_model_deeprelay,
         allow_session_provider_override=row.allow_session_provider_override,
         allow_data_context_results=row.allow_data_context_results,
         allow_data_context_run_logs=row.allow_data_context_run_logs,

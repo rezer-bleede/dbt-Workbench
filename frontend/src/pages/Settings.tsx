@@ -38,6 +38,7 @@ function SettingsPage() {
     openai_api_key: '',
     anthropic_api_key: '',
     gemini_api_key: '',
+    deeprelay_api_key: '',
   })
   const [newMcpName, setNewMcpName] = useState('')
   const [newMcpMode, setNewMcpMode] = useState<'remote_http' | 'remote_sse' | 'local_stdio'>('remote_http')
@@ -85,7 +86,7 @@ function SettingsPage() {
     setAiError(null)
     try {
       await AiService.updateSecrets({ secrets: filtered })
-      setAiSecrets({ openai_api_key: '', anthropic_api_key: '', gemini_api_key: '' })
+      setAiSecrets({ openai_api_key: '', anthropic_api_key: '', gemini_api_key: '', deeprelay_api_key: '' })
       setAiSaveMessage('AI secrets saved.')
       const refreshed = await AiService.getSettings()
       setAiSettings(refreshed)
@@ -267,7 +268,7 @@ function SettingsPage() {
                     value={aiSettings.default_direct_provider}
                     onChange={(e) =>
                       setAiSettings((prev) =>
-                        prev ? { ...prev, default_direct_provider: e.target.value as 'openai' | 'anthropic' | 'gemini' } : prev,
+                        prev ? { ...prev, default_direct_provider: e.target.value as 'openai' | 'anthropic' | 'gemini' | 'deeprelay' } : prev,
                       )
                     }
                     className="panel-input w-full rounded border border-border px-3 py-2 text-sm text-text"
@@ -275,6 +276,7 @@ function SettingsPage() {
                     <option value="openai">OpenAI</option>
                     <option value="anthropic">Anthropic</option>
                     <option value="gemini">Gemini</option>
+                    <option value="deeprelay">DeepRelay (OpenAI-compatible)</option>
                   </select>
                 </label>
                 <label className="space-y-1 text-sm">
@@ -323,6 +325,16 @@ function SettingsPage() {
                     onChange={(e) => setAiSecrets((prev) => ({ ...prev, gemini_api_key: e.target.value }))}
                     className="panel-input w-full rounded border border-border px-3 py-2 text-sm text-text"
                     placeholder={aiSettings.has_direct_credentials?.gemini ? 'Configured (enter to rotate)' : 'AIza...'}
+                  />
+                </label>
+                <label className="space-y-1 text-sm">
+                  <div className="text-muted">DeepRelay API key</div>
+                  <input
+                    type="password"
+                    value={aiSecrets.deeprelay_api_key}
+                    onChange={(e) => setAiSecrets((prev) => ({ ...prev, deeprelay_api_key: e.target.value }))}
+                    className="panel-input w-full rounded border border-border px-3 py-2 text-sm text-text"
+                    placeholder={aiSettings.has_direct_credentials?.deeprelay ? 'Configured (enter to rotate)' : 'deeprelay_...'}
                   />
                 </label>
               </div>

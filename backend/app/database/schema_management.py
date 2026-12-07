@@ -22,6 +22,23 @@ def ensure_runs_logs_column(engine: Engine) -> None:
     logger.info("Added logs column to runs table.")
 
 
+def ensure_ai_deeprelay_model_column(engine: Engine) -> None:
+    """Ensure ai_workspace_settings.default_model_deeprelay exists for legacy databases."""
+    inspector = inspect(engine)
+    if not inspector.has_table("ai_workspace_settings"):
+        return
+
+    columns = {column["name"] for column in inspector.get_columns("ai_workspace_settings")}
+    if "default_model_deeprelay" in columns:
+        return
+
+    with engine.begin() as connection:
+        connection.execute(
+            text("ALTER TABLE ai_workspace_settings ADD COLUMN default_model_deeprelay VARCHAR")
+        )
+    logger.info("Added default_model_deeprelay column to ai_workspace_settings table.")
+
+
 def ensure_schedules_custom_command_column(engine: Engine) -> None:
     """Ensure the schedules.custom_command column exists for legacy databases."""
     inspector = inspect(engine)

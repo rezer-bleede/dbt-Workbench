@@ -429,6 +429,7 @@ class AiWorkspaceSetting(Base):
     default_model_openai = Column(String, nullable=True)
     default_model_anthropic = Column(String, nullable=True)
     default_model_gemini = Column(String, nullable=True)
+    default_model_deeprelay = Column(String, nullable=True)
     allow_session_provider_override = Column(Boolean, default=True)
     allow_data_context_results = Column(Boolean, default=True)
     allow_data_context_run_logs = Column(Boolean, default=True)

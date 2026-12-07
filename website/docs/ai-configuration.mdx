@@ -1,6 +1,6 @@
 ---
 title: AI Configuration - Set Up AI Copilot for dbt
-description: Configure AI copilot defaults, API secrets, and workspace behavior for dbt-Workbench. Supports OpenAI, Anthropic, and Gemini with encrypted secret storage.
+description: Configure AI copilot defaults, API secrets, and workspace behavior for dbt-Workbench. Supports DeepRelay, OpenAI, Anthropic, and Gemini with encrypted secret storage.
 slug: /ai-configuration
 keywords: [dbt ai configuration, ai copilot setup, openai dbt, anthropic dbt, ai workspace settings]
 seo_primary_keyword: "ai configuration"
@@ -48,7 +48,7 @@ export const steps = [
 Configure from **Settings → AI Copilot**:
 
 - `default_mode`: `direct` or `mcp`
-- `default_direct_provider`: `openai`, `anthropic`, or `gemini`
+- `default_direct_provider`: `openai`, `anthropic`, `gemini`, or `deeprelay`
 - `allow_session_provider_override`
 - data-context toggles for results and run logs
 
@@ -59,8 +59,22 @@ API keys are stored per workspace and encrypted at rest.
 - `openai_api_key`
 - `anthropic_api_key`
 - `gemini_api_key`
+- `deeprelay_api_key`
 
-Environment fallback is supported if workspace secret is not set.
+Environment fallback is supported if workspace secret is not set. DeepRelay
+also falls back to the shared `LLM_API_KEY` contract.
+
+## DeepRelay (OpenAI-compatible)
+
+DeepRelay is the default shared LLM service. Its endpoint is configurable:
+
+- `AI_DEEPRELAY_BASE_URL` (falls back to `LLM_API_BASE_URL`, default
+  `https://api.deeprelay.ai/v1`)
+- `AI_DEFAULT_DIRECT_MODEL_DEEPRELAY` (falls back to `LLM_MODEL`)
+- `LLM_API_KEY` / `DEEPRELAY_API_KEY` for the key
+
+Model ids include the provider prefix, for example
+`deeprelay/deepseek-v4.1-flash`.
 
 ## Environment Variables
 
@@ -73,4 +87,7 @@ Important backend env vars:
 - `AI_DEFAULT_DIRECT_MODEL_OPENAI`
 - `AI_DEFAULT_DIRECT_MODEL_ANTHROPIC`
 - `AI_DEFAULT_DIRECT_MODEL_GEMINI`
+- `AI_DEFAULT_DIRECT_MODEL_DEEPRELAY`
+- `AI_DEEPRELAY_BASE_URL`
+- `LLM_API_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL` (shared contract)
 - `AI_ALLOW_SESSION_PROVIDER_OVERRIDE`

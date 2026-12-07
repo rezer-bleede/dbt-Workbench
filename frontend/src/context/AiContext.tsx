@@ -20,7 +20,7 @@ const defaultSettings: AiSettings = {
   allow_data_context_results: true,
   allow_data_context_run_logs: true,
   ai_system_enabled: true,
-  available_direct_providers: ['openai', 'anthropic', 'gemini'],
+  available_direct_providers: ['openai', 'anthropic', 'gemini', 'deeprelay'],
   has_direct_credentials: {},
   mcp_server_count: 0,
 }

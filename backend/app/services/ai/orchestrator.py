@@ -13,7 +13,17 @@ from app.database.models import models as db_models
 from app.services.ai.audit_service import AiAuditService
 from app.services.ai.context_service import AiContextService
 from app.services.ai.provider_base import AiEvent, AiProviderRequest
-from app.services.ai.providers import AnthropicProvider, GeminiProvider, McpProvider, OpenAIProvider
+from app.services.ai.providers import (
+    AnthropicProvider,
+    DeepRelayProvider,
+    GeminiProvider,
+    McpProvider,
+    OpenAIProvider,
+)
+from app.services.ai.providers.deeprelay_provider import (
+    DEFAULT_BASE_URL as DEEPRELAY_BASE_URL,
+    DEFAULT_MODEL as DEEPRELAY_MODEL,
+)
 from app.services.ai.secrets_service import AiSecretsService
 
 logger = logging.getLogger(__name__)
@@ -176,7 +186,7 @@ class AiOrchestrator:
             or setting.default_direct_provider
             or self.settings.ai_default_direct_provider
         )
-        if direct_provider not in {"openai", "anthropic", "gemini"}:
+        if direct_provider not in {"openai", "anthropic", "gemini", "deeprelay"}:
             direct_provider = "openai"
 
         model_name = override.get("model_name")
@@ -185,6 +195,13 @@ class AiOrchestrator:
                 model_name = setting.default_model_openai or self.settings.ai_default_direct_model_openai
             elif direct_provider == "anthropic":
                 model_name = setting.default_model_anthropic or self.settings.ai_default_direct_model_anthropic
+            elif direct_provider == "deeprelay":
+                model_name = (
+                    setting.default_model_deeprelay
+                    or self.settings.ai_default_direct_model_deeprelay
+                    or self.settings.llm_model
+                    or DEEPRELAY_MODEL
+                )
             else:
                 model_name = setting.default_model_gemini or self.settings.ai_default_direct_model_gemini
 
@@ -208,6 +225,19 @@ class AiOrchestrator:
             if provider == "anthropic":
                 api_key = self.secrets.get_workspace_secret(db, workspace_id, "anthropic_api_key")
                 return AnthropicProvider(api_key=api_key)
+            if provider == "deeprelay":
+                api_key = self.secrets.get_workspace_secret(db, workspace_id, "deeprelay_api_key")
+                base_url = (
+                    self.settings.ai_deeprelay_base_url
+                    or self.settings.llm_api_base_url
+                    or DEEPRELAY_BASE_URL
+                )
+                return DeepRelayProvider(
+                    api_key=api_key,
+                    base_url=base_url,
+                    timeout_seconds=self.settings.llm_timeout_seconds,
+                    max_tokens=self.settings.llm_max_tokens,
+                )
 
             api_key = self.secrets.get_workspace_secret(db, workspace_id, "gemini_api_key")
             return GeminiProvider(api_key=api_key)

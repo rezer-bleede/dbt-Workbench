@@ -173,6 +173,17 @@ class Settings(BaseSettings):
         default=None,
         alias="AI_DEFAULT_DIRECT_MODEL_GEMINI",
     )
+    ai_default_direct_model_deeprelay: str | None = Field(
+        default=None,
+        alias="AI_DEFAULT_DIRECT_MODEL_DEEPRELAY",
+    )
+    ai_deeprelay_base_url: str | None = Field(default=None, alias="AI_DEEPRELAY_BASE_URL")
+    # Shared LLM contract (see .env.example). Workbench-specific AI_* values win.
+    llm_api_base_url: str | None = Field(default=None, alias="LLM_API_BASE_URL")
+    llm_api_key: str | None = Field(default=None, alias="LLM_API_KEY")
+    llm_model: str | None = Field(default=None, alias="LLM_MODEL")
+    llm_timeout_seconds: int = Field(60, alias="LLM_TIMEOUT_SECONDS")
+    llm_max_tokens: int = Field(4096, alias="LLM_MAX_TOKENS")
     ai_allow_session_provider_override: bool = Field(
         default=True,
         alias="AI_ALLOW_SESSION_PROVIDER_OVERRIDE",

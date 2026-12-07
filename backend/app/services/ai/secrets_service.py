@@ -20,6 +20,12 @@ DEFAULT_ENV_FALLBACKS: Dict[str, str] = {
     "openai_api_key": "OPENAI_API_KEY",
     "anthropic_api_key": "ANTHROPIC_API_KEY",
     "gemini_api_key": "GEMINI_API_KEY",
+    "deeprelay_api_key": "DEEPRELAY_API_KEY",
+}
+
+# Shared contract fallbacks used when the provider-specific env var is unset.
+SHARED_ENV_FALLBACKS: Dict[str, str] = {
+    "deeprelay_api_key": "LLM_API_KEY",
 }
 
 
@@ -126,6 +132,8 @@ class AiSecretsService:
 
         env_name = DEFAULT_ENV_FALLBACKS.get(secret_key, secret_key.upper())
         value = os.getenv(env_name)
+        if not value and secret_key in SHARED_ENV_FALLBACKS:
+            value = os.getenv(SHARED_ENV_FALLBACKS[secret_key])
         return value if value else None
 
     def has_secret(

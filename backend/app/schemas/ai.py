@@ -13,11 +13,14 @@ class AiSettingsResponse(BaseModel):
     default_model_openai: Optional[str] = None
     default_model_anthropic: Optional[str] = None
     default_model_gemini: Optional[str] = None
+    default_model_deeprelay: Optional[str] = None
     allow_session_provider_override: bool
     allow_data_context_results: bool
     allow_data_context_run_logs: bool
     ai_system_enabled: bool
-    available_direct_providers: List[str] = Field(default_factory=lambda: ["openai", "anthropic", "gemini"])
+    available_direct_providers: List[str] = Field(
+        default_factory=lambda: ["openai", "anthropic", "gemini", "deeprelay"]
+    )
     has_direct_credentials: Dict[str, bool] = Field(default_factory=dict)
     mcp_server_count: int = 0
 
@@ -29,6 +32,7 @@ class AiSettingsUpdateRequest(BaseModel):
     default_model_openai: Optional[str] = None
     default_model_anthropic: Optional[str] = None
     default_model_gemini: Optional[str] = None
+    default_model_deeprelay: Optional[str] = None
     allow_session_provider_override: Optional[bool] = None
     allow_data_context_results: Optional[bool] = None
     allow_data_context_run_logs: Optional[bool] = None

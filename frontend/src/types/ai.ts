@@ -1,5 +1,5 @@
 export type AiMode = 'direct' | 'mcp'
-export type AiDirectProvider = 'openai' | 'anthropic' | 'gemini'
+export type AiDirectProvider = 'openai' | 'anthropic' | 'gemini' | 'deeprelay'
 
 export interface AiSettings {
   enabled: boolean
@@ -8,6 +8,7 @@ export interface AiSettings {
   default_model_openai?: string | null
   default_model_anthropic?: string | null
   default_model_gemini?: string | null
+  default_model_deeprelay?: string | null
   allow_session_provider_override: boolean
   allow_data_context_results: boolean
   allow_data_context_run_logs: boolean
@@ -24,6 +25,7 @@ export interface AiSettingsUpdate {
   default_model_openai?: string
   default_model_anthropic?: string
   default_model_gemini?: string
+  default_model_deeprelay?: string
   allow_session_provider_override?: boolean
   allow_data_context_results?: boolean
   allow_data_context_run_logs?: boolean

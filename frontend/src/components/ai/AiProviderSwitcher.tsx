@@ -73,13 +73,14 @@ export function AiProviderSwitcher() {
           onChange={(event) =>
             updateOverride({
               mode: 'direct',
-              direct_provider: event.target.value as 'openai' | 'anthropic' | 'gemini',
+              direct_provider: event.target.value as 'openai' | 'anthropic' | 'gemini' | 'deeprelay',
             })
           }
         >
           <option value="openai">OpenAI</option>
           <option value="anthropic">Anthropic</option>
           <option value="gemini">Gemini</option>
+          <option value="deeprelay">DeepRelay</option>
         </select>
       )}
 
