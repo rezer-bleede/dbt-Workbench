@@ -1,10 +1,25 @@
 
 import asyncio
+import time
 import pytest
 from datetime import datetime, timezone
 from pathlib import Path
 from app.schemas.execution import DbtCommand, RunDetail, RunStatus
 from app.services.dbt_executor import DbtExecutor
+
+
+def test_execute_run_does_not_block_event_loop(monkeypatch):
+    executor = DbtExecutor()
+    monkeypatch.setattr(executor, "_execute_run", lambda _: time.sleep(0.05))
+
+    async def _check():
+        task = asyncio.create_task(executor.execute_run("test-run"))
+        await asyncio.sleep(0.005)
+        assert not task.done()
+        await task
+
+    asyncio.run(_check())
+
 
 def test_get_dbt_command_docs_generate():
     executor = DbtExecutor()
