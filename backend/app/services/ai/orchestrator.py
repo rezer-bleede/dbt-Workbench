@@ -5,13 +5,21 @@ import logging
 import re
 from typing import Any, AsyncIterator, Dict, List, Optional
 
+from fastapi import BackgroundTasks
 from sqlalchemy.orm import Session
 
 from app.core.auth import WorkspaceContext
 from app.core.config import Settings, get_settings
 from app.database.models import models as db_models
+from app.services.ai.action_service import AiActionService
 from app.services.ai.audit_service import AiAuditService
+from app.services.ai.autonomy import (
+    autonomy_allows,
+    classify_proposal,
+    classify_tool_call,
+)
 from app.services.ai.context_service import AiContextService
+from app.services.ai.mcp_tools import McpToolBelt
 from app.services.ai.provider_base import AiEvent, AiProviderRequest
 from app.services.ai.providers import (
     AnthropicProvider,
@@ -28,6 +36,8 @@ from app.services.ai.secrets_service import AiSecretsService
 
 logger = logging.getLogger(__name__)
 
+MAX_TOOL_STEPS = 8
+
 
 class AiOrchestrator:
     def __init__(self, settings: Optional[Settings] = None):
@@ -35,6 +45,7 @@ class AiOrchestrator:
         self.audit = AiAuditService(self.settings)
         self.context_service = AiContextService(self.settings)
         self.secrets = AiSecretsService(self.settings)
+        self.action_service = AiActionService()
 
     async def stream_chat(
         self,
@@ -47,6 +58,9 @@ class AiOrchestrator:
         prompt: str,
         requested_context: Dict[str, Any],
         provider_override: Optional[Dict[str, Any]] = None,
+        is_agent: bool = False,
+        principal_id: Optional[str] = None,
+        background_tasks: Optional[BackgroundTasks] = None,
     ) -> AsyncIterator[AiEvent]:
         setting = self.audit.get_or_create_workspace_settings(db, workspace.id or 0)
         runtime = self._resolve_runtime(setting, provider_override or {})
@@ -101,12 +115,157 @@ class AiOrchestrator:
             },
         )
 
+        autonomy_policy = setting.agent_autonomy or self.settings.ai_agent_autonomy
+        tool_belt = None
+        tools: List[Dict[str, Any]] = []
+        if runtime["mode"] == "direct" and getattr(provider, "supports_tools", False):
+            tool_belt = await self._open_tool_belt(db, workspace)
+            if tool_belt is not None:
+                tools = tool_belt.schemas
+                if tools:
+                    yield AiEvent(
+                        event="tools",
+                        data={
+                            "count": len(tools),
+                            "names": [tool["function"]["name"] for tool in tools],
+                        },
+                    )
+
         buffer: List[str] = []
-        async for event in provider.stream_chat(provider_request):
-            if event.event == "token":
-                text = str(event.data.get("text", ""))
-                buffer.append(text)
-            yield event
+        tool_proposals: List[db_models.AiActionProposal] = []
+        try:
+            for _step in range(MAX_TOOL_STEPS if tools else 1):
+                provider_request.messages = historical_messages
+                provider_request.tools = tools
+                step_text: List[str] = []
+                tool_calls: List[Dict[str, Any]] = []
+                async for event in provider.stream_chat(provider_request):
+                    if event.event == "token":
+                        text = str(event.data.get("text", ""))
+                        step_text.append(text)
+                        yield event
+                    elif event.event == "tool_call":
+                        tool_calls.append(event.data)
+                        yield AiEvent(event="tool_call", data=event.data)
+                    else:
+                        yield event
+
+                buffer.extend(step_text)
+                if not tool_calls or tool_belt is None:
+                    break
+
+                historical_messages.append(
+                    {
+                        "role": "assistant",
+                        "content": "".join(step_text) or None,
+                        "tool_calls": [
+                            {
+                                "id": call.get("id") or f"call_{index}",
+                                "type": "function",
+                                "function": {
+                                    "name": call.get("name") or "",
+                                    "arguments": call.get("arguments") or "{}",
+                                },
+                            }
+                            for index, call in enumerate(tool_calls)
+                        ],
+                    }
+                )
+
+                blocked = False
+                for index, call in enumerate(tool_calls):
+                    call_id = call.get("id") or f"call_{index}"
+                    name = str(call.get("name") or "")
+                    arguments = self._parse_tool_arguments(call.get("arguments"))
+                    risk = classify_tool_call(name, arguments)
+                    allowed = risk == "safe" or (
+                        is_agent and autonomy_allows(autonomy_policy, risk)
+                    )
+
+                    if allowed:
+                        try:
+                            output = await tool_belt.call(name, arguments)
+                            tool_status = "ok"
+                        except Exception as exc:  # noqa: BLE001 - surface tool errors to the model
+                            output = f"Tool error: {exc}"
+                            tool_status = "error"
+                        self.audit.add_tool_trace(
+                            db,
+                            workspace_id=workspace.id or 0,
+                            conversation_id=conversation_id,
+                            message_id=None,
+                            tool_name=name,
+                            status=tool_status,
+                            input_payload=arguments,
+                            output_payload={"output": output[:2000]},
+                            error_message=output if tool_status == "error" else None,
+                        )
+                    else:
+                        row = self._create_tool_proposal(
+                            db=db,
+                            workspace=workspace,
+                            conversation_id=conversation_id,
+                            user_id=user_id,
+                            name=name,
+                            arguments=arguments,
+                            risk=risk,
+                        )
+                        if row is not None:
+                            tool_proposals.append(row)
+                            yield AiEvent(
+                                event="proposal",
+                                data={
+                                    "proposal_id": row.proposal_id,
+                                    "proposal_type": row.proposal_type,
+                                    "payload": row.payload,
+                                    "risk_flags": row.risk_flags,
+                                    "risk": risk,
+                                    "expires_at": row.expires_at.isoformat() if row.expires_at else None,
+                                },
+                            )
+                            output = (
+                                f"Blocked by autonomy policy '{autonomy_policy}': proposed "
+                                f"{row.proposal_type} (proposal {row.proposal_id}) awaits confirmation."
+                            )
+                        else:
+                            output = (
+                                f"Blocked by autonomy policy '{autonomy_policy}': {name} is a "
+                                f"{risk} action. Ask a human to run it."
+                            )
+                        tool_status = "blocked"
+                        self.audit.add_tool_trace(
+                            db,
+                            workspace_id=workspace.id or 0,
+                            conversation_id=conversation_id,
+                            message_id=None,
+                            tool_name=name,
+                            status=tool_status,
+                            input_payload=arguments,
+                            output_payload={"output": output},
+                        )
+                        blocked = True
+
+                    yield AiEvent(
+                        event="tool_result",
+                        data={
+                            "name": name,
+                            "risk": risk,
+                            "status": tool_status,
+                            "output": output[:1000],
+                        },
+                    )
+                    historical_messages.append(
+                        {"role": "tool", "tool_call_id": call_id, "content": output}
+                    )
+
+                if blocked:
+                    break
+        finally:
+            if tool_belt is not None:
+                try:
+                    await tool_belt.__aexit__(None, None, None)
+                except Exception:  # noqa: BLE001 - cleanup must not mask the response
+                    logger.exception("Failed to close MCP tool belt")
 
         assistant_text = "".join(buffer).strip() or "No response generated."
         assistant_message = self.audit.add_message(
@@ -122,10 +281,14 @@ class AiOrchestrator:
             message_metadata={"context_keys": list(context_payload.keys())},
         )
 
-        proposals = self._extract_action_proposals(
-            prompt=prompt,
-            assistant_text=assistant_text,
-            requested_context=requested_context,
+        proposals = (
+            []
+            if tool_proposals
+            else self._extract_action_proposals(
+                prompt=prompt,
+                assistant_text=assistant_text,
+                requested_context=requested_context,
+            )
         )
         for proposal in proposals:
             row = self.audit.create_action_proposal(
@@ -138,6 +301,29 @@ class AiOrchestrator:
                 payload=proposal["payload"],
                 risk_flags=proposal["risk_flags"],
             )
+            risk = classify_proposal(row.proposal_type, row.payload or {})
+            if is_agent and autonomy_allows(autonomy_policy, risk):
+                result = await self.action_service.confirm_and_execute(
+                    db=db,
+                    workspace=workspace,
+                    proposal=row,
+                    user_id=user_id,
+                    username=username,
+                    background_tasks=background_tasks,
+                    is_agent=True,
+                    principal_id=principal_id,
+                )
+                yield AiEvent(
+                    event="action",
+                    data={
+                        "proposal_id": row.proposal_id,
+                        "proposal_type": row.proposal_type,
+                        "risk": risk,
+                        "autonomy": autonomy_policy,
+                        "result": result,
+                    },
+                )
+                continue
             yield AiEvent(
                 event="proposal",
                 data={
@@ -145,6 +331,7 @@ class AiOrchestrator:
                     "proposal_type": row.proposal_type,
                     "payload": row.payload,
                     "risk_flags": row.risk_flags,
+                    "risk": risk,
                     "expires_at": row.expires_at.isoformat() if row.expires_at else None,
                 },
             )
@@ -160,7 +347,7 @@ class AiOrchestrator:
                 "conversation_id": conversation_id,
                 "provider_mode": runtime["mode"],
                 "provider_name": runtime["provider_name"],
-                "has_proposals": bool(proposals),
+                "has_proposals": bool(proposals) or bool(tool_proposals),
             },
         )
 
@@ -170,6 +357,87 @@ class AiOrchestrator:
                 "conversation_id": conversation_id,
                 "message_id": assistant_message.id,
             },
+        )
+
+    async def _open_tool_belt(
+        self,
+        db: Session,
+        workspace: WorkspaceContext,
+    ) -> Optional[McpToolBelt]:
+        servers = (
+            db.query(db_models.AiMcpServer)
+            .filter(
+                db_models.AiMcpServer.workspace_id == workspace.id,
+                db_models.AiMcpServer.enabled.is_(True),
+            )
+            .all()
+        )
+        if not servers:
+            return None
+
+        belt = McpToolBelt(
+            db=db,
+            workspace_id=workspace.id or 0,
+            servers=servers,
+            secrets=self.secrets,
+            settings=self.settings,
+        )
+        try:
+            await belt.__aenter__()
+        except Exception:  # noqa: BLE001 - chat must work without the tool belt
+            logger.exception("Failed to open MCP tool belt")
+            return None
+        return belt
+
+    @staticmethod
+    def _parse_tool_arguments(raw: Any) -> Dict[str, Any]:
+        if isinstance(raw, dict):
+            return raw
+        try:
+            parsed = json.loads(raw or "{}")
+        except (TypeError, json.JSONDecodeError):
+            return {}
+        return parsed if isinstance(parsed, dict) else {}
+
+    def _create_tool_proposal(
+        self,
+        *,
+        db: Session,
+        workspace: WorkspaceContext,
+        conversation_id: int,
+        user_id: Optional[int],
+        name: str,
+        arguments: Dict[str, Any],
+        risk: str,
+    ) -> Optional[db_models.AiActionProposal]:
+        if name == "run_sql":
+            proposal_type = "sql_execute"
+            payload = {
+                "sql": arguments.get("sql"),
+                "row_limit": arguments.get("row_limit"),
+                "environment_id": arguments.get("environment_id"),
+            }
+        elif name == "run_dbt":
+            proposal_type = "dbt_run"
+            parameters = {}
+            if arguments.get("select"):
+                parameters["select"] = arguments["select"]
+            payload = {
+                "command": arguments.get("command") or "run",
+                "parameters": parameters,
+            }
+        else:
+            return None
+
+        return self.audit.create_action_proposal(
+            db,
+            workspace_id=workspace.id or 0,
+            conversation_id=conversation_id,
+            message_id=None,
+            created_by_user_id=user_id,
+            proposal_type=proposal_type,
+            payload=payload,
+            risk_flags=[f"risk:{risk}", "requires_confirmation"],
         )
 
     def _resolve_runtime(

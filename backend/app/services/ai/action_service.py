@@ -12,6 +12,7 @@ from app.schemas.execution import DbtCommand
 from app.schemas.sql_workspace import SqlQueryRequest
 from app.services import git_service
 from app.services.ai.audit_service import AiAuditService
+from app.services.ai.autonomy import autonomy_allows, classify_proposal
 from app.services.dbt_executor import executor
 from app.services.sql_workspace_service import get_sql_workspace_service_for_path
 
@@ -39,8 +40,19 @@ class AiActionService:
         user_id: Optional[int],
         username: Optional[str],
         background_tasks: Optional[BackgroundTasks] = None,
+        is_agent: bool = False,
+        principal_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         self._validate_pending(proposal)
+        if is_agent:
+            setting = self.audit_service.get_or_create_workspace_settings(db, workspace.id or 0)
+            policy = setting.agent_autonomy or "manual"
+            risk = classify_proposal(proposal.proposal_type, proposal.payload or {})
+            if not autonomy_allows(policy, risk):
+                raise ActionProposalError(
+                    f"Autonomy policy '{policy}' does not allow {risk} actions; "
+                    "a human must confirm this proposal."
+                )
 
         if proposal.proposal_type == "sql_execute":
             result = self._execute_sql(workspace, proposal.payload)
@@ -58,7 +70,7 @@ class AiActionService:
                 username=username,
                 action="ai.action.confirm",
                 resource="sql_execute",
-                metadata={"proposal_id": proposal.proposal_id},
+                metadata={"proposal_id": proposal.proposal_id, "principal": principal_id},
             )
             return result
 
@@ -83,7 +95,7 @@ class AiActionService:
                 username=username,
                 action="ai.action.confirm",
                 resource="dbt_run",
-                metadata={"proposal_id": proposal.proposal_id},
+                metadata={"proposal_id": proposal.proposal_id, "principal": principal_id},
             )
             return result
 
@@ -97,6 +109,7 @@ class AiActionService:
         proposal: db_models.AiActionProposal,
         user_id: Optional[int],
         username: Optional[str],
+        principal_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         self._validate_pending(proposal)
         self.audit_service.update_action_status(
@@ -113,7 +126,7 @@ class AiActionService:
             username=username,
             action="ai.action.reject",
             resource=proposal.proposal_type,
-            metadata={"proposal_id": proposal.proposal_id},
+            metadata={"proposal_id": proposal.proposal_id, "principal": principal_id},
         )
         return {
             "proposal_id": proposal.proposal_id,

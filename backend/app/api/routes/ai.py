@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 from typing import List
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sse_starlette.sse import EventSourceResponse
 
@@ -37,6 +37,7 @@ from app.schemas.ai import (
 )
 from app.services.ai.action_service import ActionProposalError, AiActionService
 from app.services.ai.audit_service import AiAuditService
+from app.services.ai.autonomy import AUTONOMY_POLICIES
 from app.services.ai.orchestrator import AiOrchestrator
 from app.services.ai.secrets_service import AiSecretsService
 
@@ -64,6 +65,10 @@ def _assert_conversation_access(
     current_user: UserContext,
 ) -> None:
     if not current_user.auth_enabled:
+        return
+    if current_user.api_key_id is not None:
+        if conversation.api_key_id != current_user.api_key_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Conversation access denied")
         return
     if current_user.id is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing user identity")
@@ -105,6 +110,7 @@ def get_ai_settings(
         allow_session_provider_override=row.allow_session_provider_override,
         allow_data_context_results=row.allow_data_context_results,
         allow_data_context_run_logs=row.allow_data_context_run_logs,
+        agent_autonomy=row.agent_autonomy or settings.ai_agent_autonomy,
         ai_system_enabled=settings.ai_enabled,
         has_direct_credentials=has_creds,
         mcp_server_count=mcp_count,
@@ -135,6 +141,8 @@ def update_ai_settings(
             status_code=400,
             detail="default_direct_provider must be openai|anthropic|gemini|deeprelay",
         )
+    if updates.get("agent_autonomy") and updates["agent_autonomy"] not in AUTONOMY_POLICIES:
+        raise HTTPException(status_code=400, detail="agent_autonomy must be manual|auto_safe|auto_all")
 
     row = audit_service.update_workspace_settings(db, workspace.id or 0, updates)
     audit_service.record_action_audit(
@@ -174,6 +182,7 @@ def update_ai_settings(
         allow_session_provider_override=row.allow_session_provider_override,
         allow_data_context_results=row.allow_data_context_results,
         allow_data_context_run_logs=row.allow_data_context_run_logs,
+        agent_autonomy=row.agent_autonomy or get_settings().ai_agent_autonomy,
         ai_system_enabled=get_settings().ai_enabled,
         has_direct_credentials=has_creds,
         mcp_server_count=mcp_count,
@@ -370,6 +379,7 @@ def list_conversations(
         db,
         workspace.id or 0,
         user_id=current_user.id,
+        api_key_id=current_user.api_key_id,
         auth_enabled=current_user.auth_enabled,
     )
     return [AiConversationResponse.model_validate(row) for row in rows]
@@ -386,6 +396,7 @@ def create_conversation(
         db,
         workspace.id or 0,
         user_id=current_user.id if current_user.auth_enabled else None,
+        api_key_id=current_user.api_key_id,
         title=payload.title,
         meta=payload.meta,
     )
@@ -431,8 +442,9 @@ async def chat_stream(
             db,
             workspace.id or 0,
             user_id=current_user.id if current_user.auth_enabled else None,
+            api_key_id=current_user.api_key_id,
             title=payload.conversation_title or "New conversation",
-            meta={},
+            meta={"principal": current_user.principal_id} if current_user.principal_id else {},
         )
 
     conversation_id = conversation.id
@@ -460,6 +472,9 @@ async def chat_stream(
                 provider_override=payload.provider_override.model_dump(exclude_none=True)
                 if payload.provider_override
                 else None,
+                is_agent=current_user.is_agent,
+                principal_id=current_user.principal_id,
+                background_tasks=background_tasks,
             ):
                 yield {
                     "event": event.event,
@@ -506,6 +521,8 @@ async def confirm_action(
             user_id=current_user.id if current_user.auth_enabled else None,
             username=current_user.username,
             background_tasks=background_tasks,
+            is_agent=current_user.is_agent,
+            principal_id=current_user.principal_id,
         )
     except ActionProposalError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -545,6 +562,7 @@ def reject_action(
             proposal=proposal,
             user_id=current_user.id if current_user.auth_enabled else None,
             username=current_user.username,
+            principal_id=current_user.principal_id,
         )
     except ActionProposalError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

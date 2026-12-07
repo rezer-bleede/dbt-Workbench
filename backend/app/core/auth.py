@@ -43,6 +43,13 @@ class UserContext:
     active_workspace_id: Optional[int]
     auth_enabled: bool
     api_key_id: Optional[int] = None
+    principal_type: str = "user"  # user | api_key | anonymous
+    principal_id: Optional[str] = None
+    display_name: Optional[str] = None
+
+    @property
+    def is_agent(self) -> bool:
+        return self.principal_type == "api_key"
 
 
 @dataclass
@@ -160,6 +167,8 @@ async def get_current_user(
             workspace_ids=[],
             active_workspace_id=None,
             auth_enabled=False,
+            principal_type="anonymous",
+            display_name="anonymous",
         )
 
     if not token:
@@ -191,6 +200,9 @@ async def get_current_user(
             active_workspace_id=None,
             auth_enabled=True,
             api_key_id=key.id,
+            principal_type="api_key",
+            principal_id=f"api_key:{key.id}",
+            display_name=key.name,
         )
 
     payload = decode_token(token, settings)
@@ -233,6 +245,8 @@ async def get_current_user(
         workspace_ids=list(workspace_ids),
         active_workspace_id=active_workspace_id,
         auth_enabled=True,
+        principal_type="user",
+        principal_id=f"user:{subject}",
     )
 
 

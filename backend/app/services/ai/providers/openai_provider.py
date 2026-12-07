@@ -5,9 +5,12 @@ from typing import AsyncIterator
 import httpx
 
 from app.services.ai.provider_base import AiEvent, AiProvider, AiProviderRequest
+from app.services.ai.providers.openai_compat import apply_tools, parse_message
 
 
 class OpenAIProvider(AiProvider):
+    supports_tools = True
+
     def __init__(self, api_key: str | None, timeout_seconds: int = 45):
         self.api_key = api_key
         self.timeout_seconds = timeout_seconds
@@ -29,6 +32,7 @@ class OpenAIProvider(AiProvider):
             "messages": messages,
             "temperature": 0.2,
         }
+        apply_tools(payload, request.tools)
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
@@ -43,11 +47,12 @@ class OpenAIProvider(AiProvider):
                 )
             response.raise_for_status()
             data = response.json()
-            text = (
-                data.get("choices", [{}])[0]
-                .get("message", {})
-                .get("content", "")
-            )
+            message = data.get("choices", [{}])[0].get("message", {})
+            tool_events, text = parse_message(message)
+            if tool_events:
+                for event in tool_events:
+                    yield event
+                return
             if not text:
                 text = self._fallback_text(request.prompt)
         except Exception:

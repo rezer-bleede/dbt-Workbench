@@ -34,6 +34,31 @@ services:
       retries: 5
       start_period: 30s
 
+  mcp:
+    build: ./backend
+    command:
+      [
+        "python",
+        "-m",
+        "app.mcp_server",
+        "--transport",
+        "http",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8095",
+      ]
+    ports:
+      - "127.0.0.1:8095:8095"
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      - DBT_WORKBENCH_API_URL=http://backend:8080
+      - DBT_WORKBENCH_API_KEY=${AGENT_API_KEY:-}
+    networks:
+      - dbt_workbench
+
   frontend:
     build:
       context: ./frontend

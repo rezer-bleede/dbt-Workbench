@@ -2,12 +2,17 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes import (
+    agent,
     ai,
     artifacts,
     auth,
@@ -29,18 +34,22 @@ from app.api.routes import (
     profiles,
     theme,
 )
+from app.core.agent_key import ensure_agent_api_key
 from app.core.config import get_settings
 from app.core.scheduler_manager import start_scheduler, stop_scheduler
 from app.core.watcher_manager import start_watcher, stop_watcher
 from app.database.connection import Base, SessionLocal, engine
 import app.database.models.models  # noqa: F401
 from app.database.schema_management import (
+    ensure_ai_agent_autonomy_column,
+    ensure_ai_conversation_api_key_column,
     ensure_ai_deeprelay_model_column,
     ensure_runs_logs_column,
     ensure_schedules_custom_command_column,
 )
 from app.services.plugin_service import PluginService
 from app.services.project_service import ensure_default_project
+from app.utils.errors import error_payload
 
 logger = logging.getLogger(__name__)
 
@@ -75,8 +84,11 @@ async def lifespan(app: FastAPI):
     ensure_runs_logs_column(engine)
     ensure_schedules_custom_command_column(engine)
     ensure_ai_deeprelay_model_column(engine)
+    ensure_ai_agent_autonomy_column(engine)
+    ensure_ai_conversation_api_key_column(engine)
     with SessionLocal() as db:
         ensure_default_project(db)
+        ensure_agent_api_key(db, get_settings())
     start_watcher()
     await start_scheduler()
     plugin_service.initialize()
@@ -97,6 +109,28 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: StarletteHTTPException):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content=error_payload(exc.detail, exc.status_code),
+        headers=getattr(exc, "headers", None),
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": "validation_error",
+            "message": "Request validation failed",
+            "detail": jsonable_encoder(exc.errors()),
+        },
+    )
+
+
 # Rebind plugin service now that the FastAPI app exists
 plugin_service.app = app
 plugin_service.manager.app = app
@@ -111,6 +145,7 @@ app.add_middleware(
 )
 
 app.include_router(health.router)
+app.include_router(agent.router)
 app.include_router(auth.router)
 app.include_router(workspaces.router)
 app.include_router(admin.router)

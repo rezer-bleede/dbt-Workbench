@@ -13,7 +13,8 @@ class AiProviderRequest:
     provider_name: str
     model_name: Optional[str]
     context: Dict[str, Any] = field(default_factory=dict)
-    messages: List[Dict[str, str]] = field(default_factory=list)
+    messages: List[Dict[str, Any]] = field(default_factory=list)
+    tools: List[Dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass

@@ -17,6 +17,7 @@ class AiSettingsResponse(BaseModel):
     allow_session_provider_override: bool
     allow_data_context_results: bool
     allow_data_context_run_logs: bool
+    agent_autonomy: str = "auto_safe"
     ai_system_enabled: bool
     available_direct_providers: List[str] = Field(
         default_factory=lambda: ["openai", "anthropic", "gemini", "deeprelay"]
@@ -36,6 +37,7 @@ class AiSettingsUpdateRequest(BaseModel):
     allow_session_provider_override: Optional[bool] = None
     allow_data_context_results: Optional[bool] = None
     allow_data_context_run_logs: Optional[bool] = None
+    agent_autonomy: Optional[str] = None
 
 
 class AiSecretsUpdateRequest(BaseModel):
@@ -89,6 +91,7 @@ class AiConversationResponse(BaseModel):
     id: int
     workspace_id: int
     user_id: Optional[int] = None
+    api_key_id: Optional[int] = None
     title: str
     meta: Dict[str, Any] = Field(default_factory=dict)
     created_at: Optional[datetime] = None

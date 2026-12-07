@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import logging
 import subprocess
 import time
 from dataclasses import dataclass
@@ -11,9 +10,11 @@ from typing import Any, AsyncIterator, Dict, Optional, Tuple
 import httpx
 
 from app.core.config import Settings, get_settings
+from app.services.ai.mcp_tools import (
+    build_mcp_headers,
+    resolve_local_stdio_command,
+)
 from app.services.ai.provider_base import AiEvent, AiProvider, AiProviderRequest
-
-logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -114,29 +115,8 @@ class McpProvider(AiProvider):
         return "\n".join(text_out) if text_out else response.text
 
     async def _invoke_local_stdio(self, payload: Dict[str, Any]) -> str:
-        template_key = self.server_config.get("template_key")
-        if not template_key:
-            raise RuntimeError("MCP local stdio config requires template_key")
-
-        template = self._local_allowlist().get(template_key)
-        if not isinstance(template, dict):
-            raise RuntimeError(f"Template '{template_key}' is not allowlisted")
-
-        command = template.get("command")
-        if not isinstance(command, list) or not command or not all(isinstance(item, str) for item in command):
-            raise RuntimeError(f"Allowlist template '{template_key}' has invalid command")
-
-        requested_args = self.server_config.get("args") or []
-        if not isinstance(requested_args, list) or not all(isinstance(item, str) for item in requested_args):
-            raise RuntimeError("Local MCP args must be a list of strings")
-
-        allowed_args = template.get("allowed_args")
-        if isinstance(allowed_args, list):
-            disallowed = [arg for arg in requested_args if arg not in allowed_args]
-            if disallowed:
-                raise RuntimeError(f"Local MCP args not allowlisted: {disallowed}")
-
-        proc = self._ensure_local_process(command + requested_args)
+        command = resolve_local_stdio_command(self.settings, self.server_config)
+        proc = self._ensure_local_process(command)
 
         try:
             response_line = await asyncio.wait_for(
@@ -157,32 +137,7 @@ class McpProvider(AiProvider):
             return response_line.strip()
 
     def _build_headers(self) -> Dict[str, str]:
-        headers = {}
-        configured = self.server_config.get("headers") or {}
-        if isinstance(configured, dict):
-            headers.update({str(k): str(v) for k, v in configured.items()})
-
-        header_secrets = self.server_config.get("header_secrets") or []
-        if isinstance(header_secrets, list):
-            for item in header_secrets:
-                if not isinstance(item, dict):
-                    continue
-                name = item.get("header")
-                secret_key = item.get("secret_key")
-                if name and secret_key and secret_key in self.secret_values:
-                    headers[str(name)] = self.secret_values[secret_key]
-
-        return headers
-
-    def _local_allowlist(self) -> Dict[str, Any]:
-        raw = self.settings.ai_mcp_local_allowlist_json or "{}"
-        try:
-            parsed = json.loads(raw)
-            if isinstance(parsed, dict):
-                return parsed
-        except Exception:
-            logger.warning("Failed to parse AI_MCP_LOCAL_ALLOWLIST_JSON; defaulting to empty allowlist")
-        return {}
+        return build_mcp_headers(self.server_config, self.secret_values)
 
     def _ensure_local_process(self, command: list[str]) -> subprocess.Popen[str]:
         key = (self.workspace_id, self.mcp_server_id)

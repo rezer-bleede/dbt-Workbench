@@ -433,6 +433,7 @@ class AiWorkspaceSetting(Base):
     allow_session_provider_override = Column(Boolean, default=True)
     allow_data_context_results = Column(Boolean, default=True)
     allow_data_context_run_logs = Column(Boolean, default=True)
+    agent_autonomy = Column(String, default="auto_safe")  # manual | auto_safe | auto_all
     created_at = Column(DateTime)
     updated_at = Column(DateTime)
 
@@ -483,6 +484,7 @@ class AiConversation(Base):
     id = Column(Integer, primary_key=True, index=True)
     workspace_id = Column(Integer, ForeignKey("workspaces.id"), nullable=False, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    api_key_id = Column(Integer, ForeignKey("api_keys.id"), nullable=True, index=True)
     title = Column(String, nullable=False, default="New conversation")
     meta = Column(JSON, default=dict)
     created_at = Column(DateTime)

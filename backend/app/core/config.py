@@ -55,6 +55,16 @@ class Settings(BaseSettings):
     password_require_number: bool = Field(True, alias="PASSWORD_REQUIRE_NUMBER")
     password_require_special: bool = Field(False, alias="PASSWORD_REQUIRE_SPECIAL")
 
+    # Headless agent access. When AGENT_API_KEY is set, an API key principal is
+    # seeded at startup so agents can authenticate without a human admin.
+    agent_api_key: str | None = Field(default=None, alias="AGENT_API_KEY")
+    agent_api_key_name: str = Field("agent", alias="AGENT_API_KEY_NAME")
+    agent_api_key_role: str = Field("developer", alias="AGENT_API_KEY_ROLE")
+    agent_api_key_workspace_ids: List[int] = Field(
+        default_factory=list,
+        alias="AGENT_API_KEY_WORKSPACE_IDS",
+    )
+
     default_workspace_key: str = Field("default", alias="DEFAULT_WORKSPACE_KEY")
     default_workspace_name: str = Field("Default dbt Project", alias="DEFAULT_WORKSPACE_NAME")
     default_workspace_description: str = Field(
@@ -184,6 +194,7 @@ class Settings(BaseSettings):
     llm_model: str | None = Field(default=None, alias="LLM_MODEL")
     llm_timeout_seconds: int = Field(60, alias="LLM_TIMEOUT_SECONDS")
     llm_max_tokens: int = Field(4096, alias="LLM_MAX_TOKENS")
+    ai_agent_autonomy: str = Field("auto_safe", alias="AI_AGENT_AUTONOMY")
     ai_allow_session_provider_override: bool = Field(
         default=True,
         alias="AI_ALLOW_SESSION_PROVIDER_OVERRIDE",
@@ -191,6 +202,7 @@ class Settings(BaseSettings):
     ai_mcp_local_allowlist_json: str = Field("{}", alias="AI_MCP_LOCAL_ALLOWLIST_JSON")
     ai_mcp_process_idle_ttl_seconds: int = Field(300, alias="AI_MCP_PROCESS_IDLE_TTL_SECONDS")
     ai_mcp_connect_timeout_seconds: int = Field(20, alias="AI_MCP_CONNECT_TIMEOUT_SECONDS")
+    ai_mcp_tool_timeout_seconds: int = Field(120, alias="AI_MCP_TOOL_TIMEOUT_SECONDS")
     ai_max_input_tokens: int | None = Field(default=None, alias="AI_MAX_INPUT_TOKENS")
     ai_max_output_tokens: int | None = Field(default=None, alias="AI_MAX_OUTPUT_TOKENS")
     ai_audit_retention_days: int | None = Field(default=None, alias="AI_AUDIT_RETENTION_DAYS")

@@ -37,6 +37,7 @@ class AiAuditService:
             allow_session_provider_override=self.settings.ai_allow_session_provider_override,
             allow_data_context_results=True,
             allow_data_context_run_logs=True,
+            agent_autonomy=self.settings.ai_agent_autonomy,
             created_at=now,
             updated_at=now,
         )
@@ -65,6 +66,7 @@ class AiAuditService:
             "allow_session_provider_override": payload.get("allow_session_provider_override"),
             "allow_data_context_results": payload.get("allow_data_context_results"),
             "allow_data_context_run_logs": payload.get("allow_data_context_run_logs"),
+            "agent_autonomy": payload.get("agent_autonomy"),
         }
         for key, value in updates.items():
             if value is not None:
@@ -82,6 +84,7 @@ class AiAuditService:
         workspace_id: int,
         *,
         user_id: Optional[int],
+        api_key_id: Optional[int] = None,
         title: str,
         meta: Optional[Dict[str, Any]] = None,
     ) -> db_models.AiConversation:
@@ -89,6 +92,7 @@ class AiAuditService:
         conv = db_models.AiConversation(
             workspace_id=workspace_id,
             user_id=user_id,
+            api_key_id=api_key_id,
             title=title or "New conversation",
             meta=meta or {},
             created_at=now,
@@ -105,11 +109,15 @@ class AiAuditService:
         workspace_id: int,
         *,
         user_id: Optional[int],
+        api_key_id: Optional[int] = None,
         auth_enabled: bool,
     ) -> List[db_models.AiConversation]:
         query = db.query(db_models.AiConversation).filter(db_models.AiConversation.workspace_id == workspace_id)
-        if auth_enabled and user_id is not None:
-            query = query.filter(db_models.AiConversation.user_id == user_id)
+        if auth_enabled:
+            if api_key_id is not None:
+                query = query.filter(db_models.AiConversation.api_key_id == api_key_id)
+            elif user_id is not None:
+                query = query.filter(db_models.AiConversation.user_id == user_id)
         return query.order_by(db_models.AiConversation.updated_at.desc()).limit(200).all()
 
     def get_conversation(

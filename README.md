@@ -95,6 +95,19 @@ Then add it to an MCP client configuration:
 Set `DBT_WORKBENCH_WORKSPACE_ID` to select a default workspace, or pass `workspace_id` to a tool.
 For an auth-disabled local instance, omit `DBT_WORKBENCH_API_KEY`.
 
+### Agent mode (no human in the loop)
+
+Set `AGENT_API_KEY` (plus optional `AGENT_API_KEY_NAME`, `AGENT_API_KEY_ROLE`, and
+`AGENT_API_KEY_WORKSPACE_IDS`) to seed an API-key principal at startup - no admin user
+needed. API-key principals follow the workspace autonomy policy (`manual`,
+`auto_safe`, or `auto_all`; default `auto_safe`), while human users keep the manual
+confirmation flow. The MCP server can also run over streamable HTTP
+(`python -m app.mcp_server --transport http`), and the copilot can use configured MCP
+servers as a tool belt when it runs on a direct OpenAI-compatible provider.
+
+See [docs/agent-mode.md](docs/agent-mode.md) for bootstrap, transports, autonomy,
+run-then-poll, and the capabilities endpoint.
+
 ## Who It Is For
 
 - **Analytics engineers:** Explore lineage, run models, inspect artifacts, and browse documentation
