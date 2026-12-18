@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import Enum
@@ -248,6 +249,43 @@ async def get_current_user(
         principal_type="user",
         principal_id=f"user:{subject}",
     )
+
+
+_AI_WINDOW_SECONDS = 60
+_AI_LIMIT = 20
+_ai_hits: dict[str, tuple[float, int]] = {}
+
+
+async def require_ai_access(
+    current_user: UserContext = Depends(get_current_user),
+) -> UserContext:
+    """Gate LLM-spending AI routes: real authentication, then throttle.
+
+    AI features are never anonymous, even when AUTH_ENABLED=false. The limiter
+    is a process-local fixed window per principal; a gateway limit is the real
+    ceiling across workers.
+    """
+    if not current_user.auth_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"error": "authentication_required", "message": "Sign in to use AI features."},
+        )
+
+    key = current_user.principal_id or current_user.username or str(current_user.id)
+    now = time.monotonic()
+    start, count = _ai_hits.get(key, (now, 0))
+    if now - start > _AI_WINDOW_SECONDS:
+        start, count = now, 0
+    count += 1
+    _ai_hits[key] = (start, count)
+    if count > _AI_LIMIT:
+        retry = max(1, int(_AI_WINDOW_SECONDS - (now - start)) + 1)
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail={"error": "rate_limited", "message": "Too many AI requests; retry shortly."},
+            headers={"Retry-After": str(retry)},
+        )
+    return current_user
 
 
 async def get_current_workspace(

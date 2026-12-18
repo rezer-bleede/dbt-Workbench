@@ -14,6 +14,7 @@ from app.core.auth import (
     WorkspaceContext,
     get_current_user,
     get_current_workspace,
+    require_ai_access,
     require_role,
 )
 from app.core.config import get_settings
@@ -42,7 +43,7 @@ from app.services.ai.orchestrator import AiOrchestrator
 from app.services.ai.secrets_service import AiSecretsService
 
 
-router = APIRouter(prefix="/ai", tags=["ai"], dependencies=[Depends(get_current_user)])
+router = APIRouter(prefix="/ai", tags=["ai"], dependencies=[Depends(require_ai_access)])
 
 
 def get_db():

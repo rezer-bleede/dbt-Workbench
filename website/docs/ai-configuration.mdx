@@ -70,11 +70,16 @@ DeepRelay is the default shared LLM service. Its endpoint is configurable:
 
 - `AI_DEEPRELAY_BASE_URL` (falls back to `LLM_API_BASE_URL`, default
   `https://api.deeprelay.ai/v1`)
-- `AI_DEFAULT_DIRECT_MODEL_DEEPRELAY` (falls back to `LLM_MODEL`)
+- `AI_DEFAULT_DIRECT_MODEL_DEEPRELAY` (falls back to `LLM_MODEL`; unset follows
+  the newest `deepseek-flash` checkpoint advertised by `GET /models`, cached)
 - `LLM_API_KEY` / `DEEPRELAY_API_KEY` for the key
 
 Model ids include the provider prefix, for example
-`deeprelay/deepseek-v4.1-flash`.
+`deeprelay/deepseek-v4.1-flash-1214`.
+
+AI routes are authenticated-only: they reject anonymous callers with 401 even
+when `AUTH_ENABLED=false`, and are rate limited per principal (429 with
+`Retry-After`). Enable auth and sign in to use the AI copilot.
 
 ## Environment Variables
 
