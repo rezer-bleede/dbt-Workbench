@@ -61,3 +61,10 @@ dbt_project/target/run_results.json
 dbt_project/target/semantic_manifest.json
 profiles/.user.yml
 /backend/data
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
